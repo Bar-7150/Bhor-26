@@ -1,6 +1,7 @@
 import localFont from 'next/font/local';
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
+import { EDITIONS, pageUrl } from '@/lib/cloudinary';
 import './globals.css';
 
 const display = localFont({ src: './fonts/instrument-serif.ttf', variable: '--font-display', weight: '400', display: 'swap' });
@@ -37,9 +38,9 @@ export const metadata: Metadata = {
     type: 'website',
     images: [
       {
-        url: '/assets/bhor-orchid.webp',
+        url: pageUrl(EDITIONS['2026'].id, 1, 1200),
         width: 1200,
-        height: 675,
+        height: 1697,
         alt: 'Bhor ’26 | KGEC Official Magazine',
       },
     ],

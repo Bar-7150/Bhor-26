@@ -1,22 +1,26 @@
 'use client';
 
-import { Suspense } from 'react';
+import { Suspense, useMemo } from 'react';
 import dynamic from 'next/dynamic';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { pageList, pdf } from '@/content/content';
-// import { getMagazinePdfUrl } from '@/lib/cloudinary';
+import {
+  EDITIONS,
+  buildEditionPages,
+  getMagazinePdfUrl,
+  resolveEditionKey,
+} from '@/lib/cloudinary';
 
-const LoadingScreen = () => (
+const LoadingScreen = ({ label = 'Bhor ’26', count }: { label?: string; count?: number }) => (
   <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-white text-[#243973] select-none">
     <div className="mb-4 h-11 w-11 animate-spin rounded-full border-2 border-[#d8dfee] border-t-[#243973]" />
     <p
       className="text-2xl tracking-tight text-[#090a0e]"
       style={{ fontFamily: 'var(--font-display), Georgia, serif' }}
     >
-      Bhor <span className="text-[#243973]">’26</span>
+      {label}
     </p>
     <span className="mt-1 text-xs tracking-[0.2em] text-[#555a66] uppercase">
-      Opening {pageList.length}-page edition...
+      {count ? `Opening ${count}-page edition...` : 'Opening edition...'}
     </span>
   </div>
 );
@@ -30,19 +34,24 @@ const Book = dynamic(() => import('@/components/Book'), {
 function ReaderContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const editionKey = resolveEditionKey(searchParams.get('edition'));
+  const config = EDITIONS[editionKey];
+
+  const editionPages = useMemo(() => buildEditionPages(editionKey, 1400), [editionKey]);
   const pageParam = searchParams.get('page');
   const initialPage = pageParam ? Math.max(1, parseInt(pageParam, 10) || 1) : 1;
-  // const resolvedPdfUrl = pdf?.pdf || getMagazinePdfUrl();
+  const resolvedPdfUrl = getMagazinePdfUrl(editionKey);
 
   return (
     <Book
-      pages={pageList}
+      key={editionKey}
+      pages={editionPages}
       initialPage={initialPage}
       showTOC={false}
-      onClose={() => router.push('/')}
-      title="Bhor ’26"
-      subtitle="A magazine of writing and art"
-      // pdfUrl={resolvedPdfUrl}
+      onClose={() => router.push(editionKey === '2026' ? '/#issue' : '/archive')}
+      title={config.title}
+      subtitle={config.subtitle}
+      pdfUrl={resolvedPdfUrl}
       initialTheme="light"
     />
   );

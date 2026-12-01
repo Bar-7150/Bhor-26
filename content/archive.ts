@@ -1,4 +1,5 @@
 import type { WarpCard } from '@/components/ui/warp-carousel';
+import { EDITIONS, pageUrl } from '@/lib/cloudinary';
 
 export interface ArchiveEdition {
   id: string;
@@ -8,9 +9,14 @@ export interface ArchiveEdition {
   subtitle: string;
   pagesCount: number;
   coverImage: string;
+  backCoverImage: string;
   href: string;
   warpCard: WarpCard;
 }
+
+const cover25 = pageUrl(EDITIONS['2025'].id, 1, 1200);
+const cover24 = pageUrl(EDITIONS['2024'].id, 1, 1200);
+const cover23 = pageUrl(EDITIONS['2023'].id, 1, 1200);
 
 export const ARCHIVE_EDITIONS: ArchiveEdition[] = [
   {
@@ -19,13 +25,14 @@ export const ARCHIVE_EDITIONS: ArchiveEdition[] = [
     editionLabel: 'Edition IV',
     title: 'Bhor 2025',
     subtitle: 'Annual magazine by KGEC Students’ Union — dawn over lotus waters.',
-    pagesCount: 76,
-    coverImage: '/assets/Bhor2025-images-0.webp',
-    href: '/read?page=1',
+    pagesCount: EDITIONS['2025'].totalPages,
+    coverImage: cover25,
+    backCoverImage: pageUrl(EDITIONS['2025'].id, EDITIONS['2025'].totalPages, 1200),
+    href: '/read?edition=2025',
     warpCard: {
       title: '',
       value: '',
-      coverImage: '/assets/Bhor2025-images-0.webp',
+      coverImage: cover25,
       pureCover: true,
       glow: '#e88d38',
       mesh: [
@@ -45,15 +52,15 @@ export const ARCHIVE_EDITIONS: ArchiveEdition[] = [
     editionLabel: 'Edition III',
     title: 'Bhor 2024',
     subtitle: 'Annual magazine by KGEC Students’ Union — campus chronicle & broadsheet collage.',
-    pagesCount: 68,
-    coverImage: '/assets/bhor24-B3nT8nod_compressed_page-0001.webp',
-    href: '/issue',
+    pagesCount: EDITIONS['2024'].totalPages,
+    coverImage: cover24,
+    backCoverImage: pageUrl(EDITIONS['2024'].id, EDITIONS['2024'].totalPages, 1200),
+    href: '/read?edition=2024',
     warpCard: {
       title: '',
       value: '',
-      coverImage: '/assets/bhor24-B3nT8nod_compressed_page-0001.webp',
+      coverImage: cover24,
       pureCover: true,
-      coverCrop: [0.04, 0.035, 0.92, 0.93],
       glow: '#c2854c',
       mesh: [
         '#2b211a', '#241b15', '#1f1712', '#211913', '#291f18', '#33261d',
@@ -72,15 +79,15 @@ export const ARCHIVE_EDITIONS: ArchiveEdition[] = [
     editionLabel: 'Edition II',
     title: 'Bhor 2023',
     subtitle: 'Annual magazine by KGEC Students’ Union — sunrise over violet peaks.',
-    pagesCount: 64,
-    coverImage: "/assets/BHOR'23-Mo7m4IXj_page-0001.webp",
-    href: '/issue',
+    pagesCount: EDITIONS['2023'].totalPages,
+    coverImage: cover23,
+    backCoverImage: pageUrl(EDITIONS['2023'].id, EDITIONS['2023'].totalPages, 1200),
+    href: '/read?edition=2023',
     warpCard: {
       title: '',
       value: '',
-      coverImage: "/assets/BHOR'23-Mo7m4IXj_page-0001.webp",
+      coverImage: cover23,
       pureCover: true,
-      coverCrop: [0.122, 0.086, 0.756, 0.758],
       glow: '#e14d7c',
       mesh: [
         '#4a1275', '#420f6b', '#4d1478', '#561780', '#4f1475', '#5e1a87',
