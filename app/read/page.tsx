@@ -4,7 +4,7 @@ import { Suspense } from 'react';
 import dynamic from 'next/dynamic';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { pageList, pdf } from '@/content/content';
-// import { getMagazinePdfUrl } from '@/lib/cloudinary';
+import { getMagazinePdfUrl } from '@/lib/cloudinary';
 
 const LoadingScreen = () => (
   <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-white text-[#243973] select-none">
@@ -32,7 +32,7 @@ function ReaderContent() {
   const searchParams = useSearchParams();
   const pageParam = searchParams.get('page');
   const initialPage = pageParam ? Math.max(1, parseInt(pageParam, 10) || 1) : 1;
-  // const resolvedPdfUrl = pdf?.pdf || getMagazinePdfUrl();
+  const resolvedPdfUrl = pdf?.pdf || getMagazinePdfUrl();
 
   return (
     <Book
@@ -42,7 +42,7 @@ function ReaderContent() {
       onClose={() => router.push('/')}
       title="Bhor ’26"
       subtitle="A magazine of writing and art"
-      // pdfUrl={resolvedPdfUrl}
+      pdfUrl={resolvedPdfUrl}
       initialTheme="light"
     />
   );
