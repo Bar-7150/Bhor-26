@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { TextEffect } from './core/text-effect';
 import BhorPreloader from './ui/BhorPreloader';
 import ButterflyStage from './ui/ButterflyStage';
 import DitheredPixelReveal from './ui/DitheredPixelReveal';
@@ -123,6 +124,21 @@ export function OpeningStage() {
           }}
         >
           <div className="relative flex h-screen items-center justify-center px-6 sm:px-12">
+            {/* Top-left KGEC crest with generous corner spacing */}
+            <img
+              src={KGEC_LOGO_SRC}
+              alt="Kalyani Government Engineering College crest"
+              width={96}
+              height={96}
+              style={{
+                opacity: introOpacity,
+                transform: `translateY(${(-scrollProgress * 24).toFixed(1)}px)`,
+                pointerEvents: introOpacity < 0.1 ? 'none' : 'auto',
+              }}
+              className="absolute top-6 left-6 h-14 w-14 object-contain drop-shadow-[0_0_24px_rgba(165,182,227,0.35)] select-none sm:top-9 sm:left-10 sm:h-20 sm:w-20"
+            />
+
+            {/* Centered College Name with TextEffect per-char fade animation */}
             <div
               className="mx-auto flex max-w-4xl flex-col items-center text-center select-none"
               style={{
@@ -131,21 +147,28 @@ export function OpeningStage() {
                 pointerEvents: introOpacity < 0.1 ? 'none' : 'auto',
               }}
             >
-              <img
-                src={KGEC_LOGO_SRC}
-                alt="Kalyani Government Engineering College crest"
-                width={112}
-                height={112}
-                className="mb-6 h-20 w-20 object-contain drop-shadow-[0_0_24px_rgba(165,182,227,0.35)] sm:h-28 sm:w-28"
-              />
-              <h2 className="font-sans text-2xl leading-tight font-light tracking-[0.12em] uppercase sm:text-4xl md:text-5xl">
-                <span className="bg-gradient-to-b from-white via-white/90 to-white/55 bg-clip-text text-transparent">
-                  KALYANI GOVERNMENT
-                </span>
-                <span className="mt-1 block bg-gradient-to-b from-white/95 via-white/85 to-white/45 bg-clip-text font-extralight text-transparent">
-                  ENGINEERING COLLEGE
-                </span>
-              </h2>
+              {!isPreloading && (
+                <h2 className="font-sans text-2xl leading-tight font-semibold tracking-[0.12em] uppercase sm:text-4xl md:text-5xl">
+                  <TextEffect
+                    as="span"
+                    per="char"
+                    preset="fade"
+                    delay={0.08}
+                    className="block text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)]"
+                  >
+                    KALYANI GOVERNMENT
+                  </TextEffect>
+                  <TextEffect
+                    as="span"
+                    per="char"
+                    preset="fade"
+                    delay={0.45}
+                    className="mt-1 block font-medium text-white/90 drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)]"
+                  >
+                    ENGINEERING COLLEGE
+                  </TextEffect>
+                </h2>
+              )}
             </div>
 
             {presentsProgress > 0.01 && (

@@ -22,6 +22,8 @@ export const metadata: Metadata = {
     'magazine',
     'Bhor',
     'Bhor 2k26',
+    'Bhor 2026',
+    "Bhor '26",
     'student contributions',
     'engineering',
     'creativity',
@@ -38,5 +40,11 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: '#090a0e' };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
-  return <html lang="en"><body className={`${display.variable} ${body.variable}`}>{children}</body></html>;
+  return (
+    <html lang="en">
+      <body className={`${display.variable} ${body.variable} antialiased`}>
+        {children}
+      </body>
+    </html>
+  );
 }
