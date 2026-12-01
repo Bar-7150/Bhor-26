@@ -7,12 +7,53 @@ const display = localFont({ src: './fonts/instrument-serif.ttf', variable: '--fo
 const body = localFont({ src: './fonts/instrument-sans.ttf', variable: '--font-body', weight: '400 700', display: 'swap' });
 
 export const metadata: Metadata = {
-  title: { default: 'Bhor ’26', template: '%s | Bhor ’26' },
-  description: 'A magazine of writing and art. Preview the current issue and explore the archive.',
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL?.trim() || 'http://localhost:3000'),
+  title: {
+    default: 'Bhor ’26 | KGEC Official Magazine',
+    template: '%s | Bhor ’26',
+  },
+  icons: {
+    icon: '/assets/kgec-logo.png',
+  },
+  description:
+    "Welcome to Bhor ’26 (Bhor 2026), the official annual magazine of Kalyani Government Engineering College! Dive into a vibrant collection of stories, innovations, visual art, and creative expressions from the talented students of KGEC.",
+  keywords: [
+    'KGEC',
+    'Kalyani Government Engineering College',
+    'KGEC Students Union',
+    'magazine',
+    'Bhor',
+    'Bhor 2026',
+    "Bhor '26",
+    'student contributions',
+    'engineering',
+    'creativity',
+    'innovation',
+  ],
+  openGraph: {
+    title: 'Bhor ’26 | KGEC Official Magazine',
+    description:
+      'The official 2026 magazine showcasing the best of KGEC—student stories, visual art, innovations, and creative expressions.',
+    type: 'website',
+    images: [
+      {
+        url: '/assets/bhor-orchid.webp',
+        width: 1200,
+        height: 675,
+        alt: 'Bhor ’26 | KGEC Official Magazine',
+      },
+    ],
+  },
 };
 
 export const viewport: Viewport = { themeColor: '#090a0e' };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
-  return <html lang="en"><body className={`${display.variable} ${body.variable}`}>{children}</body></html>;
+  return (
+    <html lang="en">
+      <body className={`${display.variable} ${body.variable} antialiased`}>
+        {children}
+      </body>
+    </html>
+  );
 }

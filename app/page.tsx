@@ -2,6 +2,8 @@ import Link from 'next/link';
 import DitheredFooter from '@/components/DitheredFooter';
 import IssueArchiveButton from '@/components/IssueArchiveButton';
 import IssueBook3D from '@/components/IssueBook3D';
+import IssueBookActions from '@/components/IssueBookActions';
+import IssueGlyphBackdrop from '@/components/IssueGlyphBackdrop';
 import MotionStory from '@/components/MotionStory';
 import OpeningStage from '@/components/OpeningStage';
 
@@ -37,12 +39,14 @@ export default function Home() {
               </section>
               <section className="issue" aria-label="ভোর ২৬">
                 <div className="issue-panel">
+                  <IssueGlyphBackdrop />
                   <div className="issue-content content-width">
                     <p className="issue-bengali" lang="bn">
                       ভোর<span>২৬</span>
                     </p>
-                    <div className="issue-book-slot">
+                    <div className="issue-book-slot flex flex-col items-center gap-4">
                       <IssueBook3D />
+                      <IssueBookActions />
                     </div>
                     <div className="issue-archive-slot">
                       <IssueArchiveButton />

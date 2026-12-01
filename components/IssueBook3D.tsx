@@ -34,7 +34,7 @@ export default function IssueBook3D() {
   const router = useRouter();
 
   return (
-    <div className="issue-book-stage relative h-[min(48svh,23rem)] w-[min(86vw,24rem)] min-[721px]:h-[min(72svh,35rem)] min-[721px]:w-[min(42vw,29rem)]">
+    <div className="issue-book-stage relative h-[min(45svh,21rem)] w-[min(86vw,24rem)] min-[721px]:h-[min(64svh,31rem)] min-[721px]:w-[min(40vw,28rem)]">
       <Book3DViewer
         pages={ISSUE_PREVIEW_PAGES}
         autoAnimate={false}

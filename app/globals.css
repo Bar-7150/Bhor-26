@@ -55,8 +55,8 @@
 .hero-baseline { position:absolute; inset:auto var(--gutter) 2.15rem; height:1px; background:linear-gradient(90deg,#404b6b,#879cca85 60%,transparent); }
 
 .issue { position:absolute; inset:0; z-index:3; overflow:clip; background:#101421; transform:translate3d(calc((1 - var(--slide-progress)) * 100%), 0, 0); will-change:transform; box-shadow:-2rem 0 5rem rgba(0,0,0,.45); }
-.issue-panel { position:relative; display:grid; place-items:center; width:100%; height:100%; background:#101421; }
-.issue-panel::before { content:""; position:absolute; z-index:0; inset:-25% -10%; pointer-events:none; background:radial-gradient(ellipse at 50% 48%,#293c70 0%,#192540 32%,transparent 68%); opacity:calc(.45 + var(--issue-progress) * .55); transform:translateX(calc((1 - var(--issue-progress)) * 12%)); }
+.issue-panel { position:relative; display:grid; place-items:center; width:100%; height:100%; background:#0b0e18; }
+.issue-panel::before { content:""; position:absolute; z-index:1; inset:-25% -10%; pointer-events:none; background:radial-gradient(ellipse at 50% 48%,rgba(41,60,112,.28) 0%,rgba(25,37,64,.14) 32%,transparent 68%); opacity:calc(.45 + var(--issue-progress) * .55); transform:translateX(calc((1 - var(--issue-progress)) * 12%)); }
 .issue-content { position:relative; z-index:2; display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:clamp(1.25rem, 3vw, 3rem); width:100%; transform:translate3d(calc((1 - var(--issue-progress)) * 12vw), 0, 0); }
 .issue-book-slot { grid-column:2; justify-self:center; }
 .issue-archive-slot { grid-column:3; justify-self:start; }
