@@ -44,9 +44,6 @@ export function OpeningStage() {
   const crestRef = useRef<HTMLDivElement>(null);
   const trailRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLDivElement>(null);
-  const presentsRef = useRef<HTMLDivElement>(null);
-  const presentsTopLineRef = useRef<HTMLDivElement>(null);
-  const presentsBottomLineRef = useRef<HTMLDivElement>(null);
   const dawnRef = useRef<HTMLDivElement>(null);
 
   const targetScrollRef = useRef(0);
@@ -60,13 +57,11 @@ export function OpeningStage() {
   const [introActive, setIntroActive] = useState(() => hasPlayedPreloaderInDocument);
   const [assets, setAssets] = useState(() => hasPlayedPreloaderInDocument ? OPENING_ASSETS : null);
   const [assetProgress, setAssetProgress] = useState(0);
-  const [showPresents, setShowPresents] = useState(false);
   const [showDawn, setShowDawn] = useState(false);
   const [stageVisible, setStageVisible] = useState(true);
   const [introVisible, setIntroVisible] = useState(true);
   const [navOpen, setNavOpen] = useState(false);
 
-  const showPresentsRef = useRef(false);
   const showDawnRef = useRef(false);
   const stageVisibleRef = useRef(true);
   const introVisibleRef = useRef(true);
@@ -101,22 +96,14 @@ export function OpeningStage() {
       const revealProgress = smoothstep(0.04, 0.42, p);
       const butterflyColorProgress = smoothstep(0.36, 0.6, p);
       const introOpacity = 1 - smoothstep(0.02, 0.16, p);
-      const presentsIn = smoothstep(0.4, 0.6, p);
       const whiteTransition = smoothstep(0.6, 0.99, p);
       const stageOpacity = 1 - smoothstep(0.75, 0.98, p);
-      const presentsOpacity = presentsIn * stageOpacity;
       const raysOpacity = (0.95 - revealProgress * 0.38) * stageOpacity;
 
       revealProgressRef.current = revealProgress;
       butterflyColorRef.current = butterflyColorProgress;
       raysOpacityRef.current = raysOpacity;
       revealWakeRef.current?.();
-
-      const nextShowPresents = presentsOpacity > 0.01;
-      if (nextShowPresents !== showPresentsRef.current) {
-        showPresentsRef.current = nextShowPresents;
-        setShowPresents(nextShowPresents);
-      }
 
       const nextShowDawn = whiteTransition > 0.002;
       if (nextShowDawn !== showDawnRef.current) {
@@ -158,20 +145,6 @@ export function OpeningStage() {
         titleRef.current.style.opacity = introOpacity.toFixed(3);
         titleRef.current.style.transform = `translate3d(0, ${(-p * 36).toFixed(1)}px, 0)`;
         titleRef.current.style.pointerEvents = introOpacity < 0.1 ? 'none' : 'auto';
-      }
-
-      if (presentsRef.current) {
-        presentsRef.current.style.opacity = presentsOpacity.toFixed(3);
-        presentsRef.current.style.transform = `translate3d(0, ${((1 - presentsIn) * 28).toFixed(1)}px, 0) scale(${(
-          0.95 +
-          presentsIn * 0.05
-        ).toFixed(3)})`;
-      }
-      if (presentsTopLineRef.current) {
-        presentsTopLineRef.current.style.width = `${(presentsIn * 160).toFixed(0)}px`;
-      }
-      if (presentsBottomLineRef.current) {
-        presentsBottomLineRef.current.style.width = `${(presentsIn * 110).toFixed(0)}px`;
       }
 
       if (dawnRef.current) {
@@ -386,36 +359,6 @@ export function OpeningStage() {
                 </>
               )}
             </div>
-
-            {showPresents && (
-              <div
-                ref={presentsRef}
-                className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-6 text-center select-none will-change-transform"
-              >
-                <div
-                  ref={presentsTopLineRef}
-                  className="mb-4 h-px bg-gradient-to-r from-transparent via-white/70 to-transparent"
-                  style={{ width: '0px' }}
-                />
-                <p className="font-sans text-3xl leading-none font-extrabold tracking-[0.06em] text-white uppercase drop-shadow-[0_6px_28px_rgba(0,0,0,0.85)] sm:text-5xl md:text-6xl">
-                  STUDENTS&apos; UNION
-                </p>
-                <p
-                  className="mt-1 text-2xl leading-tight font-normal text-white/95 italic drop-shadow-[0_4px_20px_rgba(0,0,0,0.85)] sm:text-4xl md:text-5xl"
-                  style={{
-                    fontFamily:
-                      '"Snell Roundhand", "Segoe Script", "Apple Chancery", "Brush Script MT", var(--font-display), cursive',
-                  }}
-                >
-                  presents
-                </p>
-                <div
-                  ref={presentsBottomLineRef}
-                  className="mt-4 h-px bg-gradient-to-r from-transparent via-white/50 to-transparent"
-                  style={{ width: '0px' }}
-                />
-              </div>
-            )}
           </div>
           </ButterflyStage>}
         </div>
