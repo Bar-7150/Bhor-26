@@ -66,6 +66,8 @@ export interface ButterflyStageProps {
   dualRays?: boolean;
   /** Enable subtle 3D mouse parallax across depth layers */
   mouseParallax?: boolean;
+  /** Whether the stage is active/visible (e.g. true after preloader completes) */
+  active?: boolean;
   /** Foreground UI / website content rendered inside the stage */
   children?: ReactNode;
   /** Optional className for the outer stage container */
@@ -450,6 +452,32 @@ function sampleFlightPath(flight: ButterflyFlightPath, time: number): PathSample
   };
 }
 
+function ensureVideoLoopPlaying(
+  vid: HTMLVideoElement,
+  flight: ButterflyFlightPath,
+  applyInitialOffset = false
+) {
+  vid.muted = true;
+  vid.defaultMuted = true;
+  vid.loop = true;
+  vid.playsInline = true;
+  if (vid.playbackRate !== flight.playbackRate) {
+    vid.playbackRate = flight.playbackRate;
+  }
+
+  const hasDuration = Number.isFinite(vid.duration) && vid.duration > 0;
+  if (applyInitialOffset && hasDuration && !vid.dataset.offsetApplied) {
+    vid.dataset.offsetApplied = '1';
+    vid.currentTime = flight.startTimeOffset % vid.duration;
+  } else if (hasDuration && (vid.ended || vid.currentTime >= vid.duration - 0.04)) {
+    vid.currentTime = 0;
+  }
+
+  if (vid.paused || vid.ended) {
+    void vid.play().catch(() => {});
+  }
+}
+
 export function ButterflyStage({
   videoSources,
   flights = DEFAULT_BUTTERFLY_FLIGHTS,
@@ -460,6 +488,7 @@ export function ButterflyStage({
   sideRaysProps,
   dualRays = true,
   mouseParallax = true,
+  active = true,
   children,
   className = '',
   style,
@@ -471,6 +500,8 @@ export function ButterflyStage({
   const pointerRef = useRef({ targetX: 0, targetY: 0, x: 0, y: 0 });
   const speedRef = useRef(flightSpeed);
   speedRef.current = flightSpeed;
+  const activeRef = useRef(active);
+  activeRef.current = active;
 
   const colorProgressRef = useRef(butterflyColorProgress);
   colorProgressRef.current = clamp(butterflyColorProgress, 0, 1);
@@ -481,6 +512,34 @@ export function ButterflyStage({
   }, [flights, count]);
 
   useEffect(() => {
+    if (!active) return;
+
+    const resumeAllVideos = () => {
+      if (document.hidden || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        return;
+      }
+      for (let i = 0; i < activeFlights.length; i += 1) {
+        const vid = videoRefs.current[i];
+        if (vid) {
+          ensureVideoLoopPlaying(vid, activeFlights[i], false);
+        }
+      }
+    };
+
+    resumeAllVideos();
+    const onVisibilityOrFocus = () => resumeAllVideos();
+    document.addEventListener('visibilitychange', onVisibilityOrFocus);
+    window.addEventListener('focus', onVisibilityOrFocus);
+    window.addEventListener('pointerdown', onVisibilityOrFocus, { passive: true });
+
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibilityOrFocus);
+      window.removeEventListener('focus', onVisibilityOrFocus);
+      window.removeEventListener('pointerdown', onVisibilityOrFocus);
+    };
+  }, [active, activeFlights]);
+
+  useEffect(() => {
     const stage = stageRef.current;
     if (!stage || activeFlights.length === 0) return;
 
@@ -489,6 +548,7 @@ export function ButterflyStage({
     let rafId = 0;
     let simTime = 0;
     let lastNow = performance.now();
+    const lastEnsureAt = new Float64Array(activeFlights.length);
 
     const onPointerMove = (e: PointerEvent) => {
       if (!mouseParallax) return;
@@ -573,9 +633,22 @@ export function ButterflyStage({
         el.style.filter = blurPx > 0.05 ? `blur(${blurPx.toFixed(2)}px)` : 'none';
         el.style.zIndex = String(zIndex);
 
-        // 2. Render alpha-keyed & colorized butterfly frame onto 2D canvas
+        // 2. Keep video seamlessly looping & render alpha-keyed butterfly frame onto 2D canvas
         const vid = videoRefs.current[i];
         const outCanvas = canvasRefs.current[i];
+        if (vid && !reducedMotion && !document.hidden && activeRef.current) {
+          if (
+            Number.isFinite(vid.duration) &&
+            vid.duration > 0 &&
+            (vid.ended || vid.currentTime >= vid.duration - 0.04)
+          ) {
+            vid.currentTime = 0;
+          }
+          if ((vid.paused || vid.ended) && now - lastEnsureAt[i] >= 350) {
+            lastEnsureAt[i] = now;
+            ensureVideoLoopPlaying(vid, flight, false);
+          }
+        }
         if (processor && vid && outCanvas) {
           const palette = WING_PALETTES[i % WING_PALETTES.length];
           if (processor.renderVideo(vid, palette, colorMix, Boolean(flight.mirror))) {
@@ -656,12 +729,18 @@ export function ButterflyStage({
               playsInline
               preload="auto"
               onLoadedMetadata={(e) => {
+                ensureVideoLoopPlaying(e.currentTarget, flight, true);
+              }}
+              onLoadedData={(e) => {
+                ensureVideoLoopPlaying(e.currentTarget, flight, true);
+              }}
+              onCanPlay={(e) => {
+                ensureVideoLoopPlaying(e.currentTarget, flight, false);
+              }}
+              onEnded={(e) => {
                 const vid = e.currentTarget;
-                vid.playbackRate = flight.playbackRate;
-                if (vid.duration && Number.isFinite(vid.duration)) {
-                  vid.currentTime = flight.startTimeOffset % vid.duration;
-                }
-                void vid.play().catch(() => {});
+                vid.currentTime = 0;
+                ensureVideoLoopPlaying(vid, flight, false);
               }}
             />
           );

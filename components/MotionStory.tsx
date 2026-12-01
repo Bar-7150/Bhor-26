@@ -1,5 +1,6 @@
 'use client';
 
+import 'lenis/dist/lenis.css';
 import { useEffect } from 'react';
 import { initializeMotion } from '@/lib/motion';
 

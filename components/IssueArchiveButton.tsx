@@ -9,13 +9,13 @@ export default function IssueArchiveButton() {
   return (
     <GlassButton
       size="lg"
-      tone="dark"
+      tone="light"
       onClick={() => router.push('/archive')}
       contentClassName="gap-2.5 whitespace-nowrap"
       aria-label="Explore earlier editions in archive"
     >
       <span>Earlier editions</span>
-      <span aria-hidden="true" className="text-[#a5b6e3]">↗</span>
+      <span aria-hidden="true" className="text-[#243973]">↗</span>
     </GlassButton>
   );
 }
