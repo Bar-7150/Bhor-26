@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 
 export interface CursorImageTrailProps {
   /** Image URLs cycled along the cursor path */
@@ -13,6 +13,14 @@ export interface CursorImageTrailProps {
   durationMs?: number;
   /** Disable spawning when false (e.g. during preloader or when scrolled past) */
   active?: boolean;
+  /** Card surface theme for contrast against dark or light sections */
+  theme?: 'dark' | 'light';
+  /** Only spawn when container fills most of the viewport (avoids clipped edge spawns during scroll transitions) */
+  requireFullView?: boolean;
+  /** Optional element whose bounding box (+ avoidPadding) suppresses image spawns */
+  avoidRef?: RefObject<HTMLElement | null>;
+  /** Extra clearance in CSS px around avoidRef (default 88) */
+  avoidPadding?: number;
   className?: string;
 }
 
@@ -24,6 +32,10 @@ export function CursorImageTrail({
   minIntervalMs = 45,
   durationMs = 1150,
   active = true,
+  theme = 'dark',
+  requireFullView = false,
+  avoidRef,
+  avoidPadding = 88,
   className = '',
 }: CursorImageTrailProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -31,6 +43,8 @@ export function CursorImageTrail({
   const imgRefs = useRef<(HTMLImageElement | null)[]>([]);
   const activeRef = useRef(active);
   activeRef.current = active;
+  const avoidElRef = useRef(avoidRef);
+  avoidElRef.current = avoidRef;
 
   useEffect(() => {
     const container = containerRef.current;
@@ -58,6 +72,26 @@ export function CursorImageTrail({
         e.clientY > rect.bottom
       ) {
         return;
+      }
+
+      if (
+        requireFullView &&
+        (rect.top > window.innerHeight * 0.12 || rect.bottom < window.innerHeight * 0.88)
+      ) {
+        return;
+      }
+
+      const avoidEl = avoidElRef.current?.current;
+      if (avoidEl) {
+        const avoidRect = avoidEl.getBoundingClientRect();
+        if (
+          e.clientX >= avoidRect.left - avoidPadding &&
+          e.clientX <= avoidRect.right + avoidPadding &&
+          e.clientY >= avoidRect.top - avoidPadding &&
+          e.clientY <= avoidRect.bottom + avoidPadding
+        ) {
+          return;
+        }
       }
 
       const x = e.clientX - rect.left;
@@ -123,7 +157,7 @@ export function CursorImageTrail({
     return () => {
       window.removeEventListener('pointermove', onPointerMove);
     };
-  }, [images, threshold, minIntervalMs, durationMs]);
+  }, [images, threshold, minIntervalMs, durationMs, requireFullView, avoidPadding]);
 
   return (
     <div
@@ -138,7 +172,11 @@ export function CursorImageTrail({
             slotRefs.current[i] = el;
           }}
           style={{ opacity: 0 }}
-          className="absolute top-0 left-0 aspect-[3/4] w-28 overflow-hidden rounded-lg border border-white/15 bg-[#0a0d16] shadow-[0_20px_50px_rgba(0,0,0,0.65)] will-change-transform sm:w-36 md:w-44"
+          className={`absolute top-0 left-0 aspect-[3/4] w-28 overflow-hidden rounded-lg border will-change-transform sm:w-36 md:w-44 ${
+            theme === 'light'
+              ? 'border-[#243973]/15 bg-white shadow-[0_20px_50px_rgba(20,32,68,0.18)]'
+              : 'border-white/15 bg-[#0a0d16] shadow-[0_20px_50px_rgba(0,0,0,0.65)]'
+          }`}
         >
           <img
             ref={(el) => {

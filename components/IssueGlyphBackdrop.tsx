@@ -13,7 +13,7 @@ export default function IssueGlyphBackdrop() {
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            'linear-gradient(180deg, #ffffff 0%, rgba(255, 255, 255, 0) 16%, rgba(255, 255, 255, 0) 84%, #ffffff 100%), radial-gradient(ellipse at 50% 45%, rgba(255, 255, 255, 0.14) 0%, rgba(246, 248, 253, 0.06) 58%, rgba(228, 235, 248, 0.36) 100%)',
+            'linear-gradient(180deg, #ffffff 0%, #ffffff 6%, rgba(255, 255, 255, 0) 28%, rgba(255, 255, 255, 0) 82%, #ffffff 100%), radial-gradient(ellipse at 50% 52%, rgba(255, 255, 255, 0.25) 0%, rgba(246, 248, 253, 0.08) 60%, rgba(228, 235, 248, 0.24) 100%)',
         }}
       />
     </div>
