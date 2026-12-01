@@ -395,8 +395,12 @@ export function OpeningStage() {
                   preset="fade-in-blur"
                   progress={quoteProgressMV}
                   progressRange={[0, 0.56]}
-                  className="text-xl leading-[1.48] font-normal tracking-[0.01em] text-white/95 drop-shadow-[0_6px_28px_rgba(0,0,0,0.92)] sm:text-3xl md:text-[2.15rem]"
-                  style={{ fontFamily: 'var(--font-display), Georgia, serif' }}
+                  className="text-xl leading-[1.48] font-normal tracking-[0.01em] text-white drop-shadow-[0_3px_12px_rgba(0,0,0,0.95)] sm:text-3xl md:text-[2.15rem]"
+                  style={{
+                    fontFamily: 'var(--font-display), Georgia, serif',
+                    textShadow:
+                      '0 2px 6px rgba(0, 0, 0, 0.96), 0 6px 18px rgba(3, 6, 14, 0.92), 0 12px 34px rgba(2, 4, 10, 0.85)',
+                  }}
                 >
                   ভোর is not merely the end of darkness, but the rebirth of all that it once concealed.
                 </TextEffect>
@@ -406,8 +410,12 @@ export function OpeningStage() {
                   preset="fade-in-blur"
                   progress={quoteProgressMV}
                   progressRange={[0.5, 1]}
-                  className="mt-4 text-lg leading-[1.5] font-normal tracking-[0.02em] text-[#d5e0f7] italic drop-shadow-[0_6px_28px_rgba(0,0,0,0.92)] sm:mt-5 sm:text-2xl md:text-[1.7rem]"
-                  style={{ fontFamily: 'var(--font-display), Georgia, serif' }}
+                  className="mt-4 text-lg leading-[1.5] font-normal tracking-[0.02em] text-[#e2ebff] italic drop-shadow-[0_3px_12px_rgba(0,0,0,0.95)] sm:mt-5 sm:text-2xl md:text-[1.7rem]"
+                  style={{
+                    fontFamily: 'var(--font-display), Georgia, serif',
+                    textShadow:
+                      '0 2px 6px rgba(0, 0, 0, 0.96), 0 6px 18px rgba(3, 6, 14, 0.92), 0 12px 34px rgba(2, 4, 10, 0.85)',
+                  }}
                 >
                   In the quiet art of becoming, every transformation is a ভোর.
                 </TextEffect>
