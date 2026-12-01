@@ -632,10 +632,12 @@ export const Book3DViewer: React.FC<Book3DViewerProps> = ({
   autoAnimate = false,
 }) => {
 
+  const wrapperRef = useRef<HTMLDivElement>(null);
   const controlsRef = useRef<any>(null);
   const isInteractingRef = useRef(false);
   const lastInteractionRef = useRef(0);
   const pointerDownPos = useRef({ x: 0, y: 0, time: 0 });
+  const [inView, setInView] = useState(true);
 
   const [screenWidth, setScreenWidth] = useState<number>(() => {
     if (typeof window !== 'undefined') return window.innerWidth;
@@ -647,8 +649,21 @@ export const Book3DViewer: React.FC<Book3DViewerProps> = ({
       setScreenWidth(window.innerWidth);
     };
     handleResize();
-    window.addEventListener('resize', handleResize);
+    window.addEventListener('resize', handleResize, { passive: true });
     return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  useEffect(() => {
+    const el = wrapperRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setInView(entry?.isIntersecting ?? true);
+      },
+      { rootMargin: '200px 0px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
   }, []);
 
   const handleClick = (e: React.MouseEvent) => {
@@ -665,6 +680,7 @@ export const Book3DViewer: React.FC<Book3DViewerProps> = ({
 
   return (
     <div
+      ref={wrapperRef}
       className={`relative w-full h-full select-none cursor-pointer group ${className}`.trim()}
       title={title}
     >
@@ -696,7 +712,8 @@ export const Book3DViewer: React.FC<Book3DViewerProps> = ({
       {/* 3D WebGL Canvas */}
       <div className="relative w-full h-full pointer-events-none">
         <Canvas
-          dpr={[1, 2]}
+          frameloop={inView ? 'always' : 'never'}
+          dpr={[1, 1.5]}
           gl={{
             antialias: true,
             alpha: true,

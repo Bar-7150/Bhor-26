@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { Suspense, useMemo } from 'react';
 import dynamic from 'next/dynamic';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -10,17 +11,19 @@ import {
   resolveEditionKey,
 } from '@/lib/cloudinary';
 
-const LoadingScreen = ({ label = 'Bhor ’26', count }: { label?: string; count?: number }) => (
+const LoadingScreen = () => (
   <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-white text-[#243973] select-none">
     <div className="mb-4 h-11 w-11 animate-spin rounded-full border-2 border-[#d8dfee] border-t-[#243973]" />
-    <p
-      className="text-2xl tracking-tight text-[#090a0e]"
-      style={{ fontFamily: 'var(--font-display), Georgia, serif' }}
-    >
-      {label}
-    </p>
-    <span className="mt-1 text-xs tracking-[0.2em] text-[#555a66] uppercase">
-      {count ? `Opening ${count}-page edition...` : 'Opening edition...'}
+    <Image
+      src="/assets/bhor-logo-navy.webp"
+      alt="ভোর ২০২৬ — Bhor 2026"
+      width={776}
+      height={428}
+      priority
+      className="h-11 w-auto object-contain select-none"
+    />
+    <span className="mt-2 text-xs tracking-[0.2em] text-[#555a66] uppercase">
+      Opening edition...
     </span>
   </div>
 );

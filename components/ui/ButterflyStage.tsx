@@ -6,6 +6,7 @@ import {
   useRef,
   type CSSProperties,
   type ReactNode,
+  type RefObject,
 } from 'react';
 import SideRays, { type SideRaysProps } from './SideRays';
 
@@ -58,6 +59,8 @@ export interface ButterflyStageProps {
   flightSpeed?: number;
   /** Color transition progress from 0 (white dithered) to 1 (vivid colored dithered) */
   butterflyColorProgress?: number;
+  /** Optional ref for 60fps scroll-driven color progress without React re-renders */
+  butterflyColorProgressRef?: RefObject<number>;
   /** Optional revealed background layer rendered behind SideRays and butterflies */
   backgroundLayer?: ReactNode;
   /** Props forwarded to React Bits SideRays background component */
@@ -484,6 +487,7 @@ export function ButterflyStage({
   count,
   flightSpeed = 1,
   butterflyColorProgress = 0,
+  butterflyColorProgressRef: butterflyColorProgressRefProp,
   backgroundLayer,
   sideRaysProps,
   dualRays = true,
@@ -496,15 +500,20 @@ export function ButterflyStage({
   const stageRef = useRef<HTMLDivElement>(null);
   const butterflyRefs = useRef<(HTMLDivElement | null)[]>([]);
   const canvasRefs = useRef<(HTMLCanvasElement | null)[]>([]);
+  const canvasCtxRefs = useRef<(CanvasRenderingContext2D | null)[]>([]);
   const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
   const pointerRef = useRef({ targetX: 0, targetY: 0, x: 0, y: 0 });
   const speedRef = useRef(flightSpeed);
   speedRef.current = flightSpeed;
   const activeRef = useRef(active);
   activeRef.current = active;
+  const inViewRef = useRef(true);
+  const wakeRenderRef = useRef<(() => void) | null>(null);
 
   const colorProgressRef = useRef(butterflyColorProgress);
   colorProgressRef.current = clamp(butterflyColorProgress, 0, 1);
+  const externalColorProgressRef = useRef(butterflyColorProgressRefProp);
+  externalColorProgressRef.current = butterflyColorProgressRefProp;
 
   const activeFlights = useMemo(() => {
     const limit = count ?? flights.length;
@@ -512,10 +521,21 @@ export function ButterflyStage({
   }, [flights, count]);
 
   useEffect(() => {
-    if (!active) return;
+    const pauseAllVideos = () => {
+      for (let i = 0; i < activeFlights.length; i += 1) {
+        const vid = videoRefs.current[i];
+        if (vid && !vid.paused) vid.pause();
+      }
+    };
+
+    if (!active) {
+      pauseAllVideos();
+      return;
+    }
 
     const resumeAllVideos = () => {
-      if (document.hidden || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (!inViewRef.current || document.hidden || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        pauseAllVideos();
         return;
       }
       for (let i = 0; i < activeFlights.length; i += 1) {
@@ -524,6 +544,7 @@ export function ButterflyStage({
           ensureVideoLoopPlaying(vid, activeFlights[i], false);
         }
       }
+      wakeRenderRef.current?.();
     };
 
     resumeAllVideos();
@@ -571,6 +592,10 @@ export function ButterflyStage({
     }
 
     const renderFrame = (now: number) => {
+      rafId = 0;
+      if (!inViewRef.current || document.hidden || !activeRef.current) {
+        return;
+      }
       const dt = Math.min(0.05, Math.max(0, (now - lastNow) / 1000));
       lastNow = now;
 
@@ -587,7 +612,8 @@ export function ButterflyStage({
       const width = stage.clientWidth || window.innerWidth;
       const height = stage.clientHeight || window.innerHeight;
       const sampleStep = 0.08;
-      const colorMix = colorProgressRef.current;
+      const extColor = externalColorProgressRef.current;
+      const colorMix = extColor ? clamp(extColor.current, 0, 1) : colorProgressRef.current;
 
       for (let i = 0; i < activeFlights.length; i += 1) {
         const flight = activeFlights[i];
@@ -619,7 +645,6 @@ export function ButterflyStage({
         const pitchX = clamp(-vy * 1.1 + vz * 180, -20, 20);
 
         const opacity = lerp(0.36, 1, Math.pow(curr.depth, 0.78));
-        const blurPx = curr.depth < 0.35 ? lerp(1.6, 0, curr.depth / 0.35) : 0;
         const zIndex = 10 + Math.round(curr.depth * 40);
 
         el.style.transform =
@@ -630,7 +655,6 @@ export function ButterflyStage({
           `rotateZ(${bankZ.toFixed(2)}deg) ` +
           `scale(${scale.toFixed(3)})`;
         el.style.opacity = opacity.toFixed(3);
-        el.style.filter = blurPx > 0.05 ? `blur(${blurPx.toFixed(2)}px)` : 'none';
         el.style.zIndex = String(zIndex);
 
         // 2. Keep video seamlessly looping & render alpha-keyed butterfly frame onto 2D canvas
@@ -658,7 +682,11 @@ export function ButterflyStage({
               outCanvas.width = cw;
               outCanvas.height = ch;
             }
-            const ctx = outCanvas.getContext('2d');
+            let ctx = canvasCtxRefs.current[i];
+            if (!ctx) {
+              ctx = outCanvas.getContext('2d');
+              canvasCtxRefs.current[i] = ctx;
+            }
             if (ctx) {
               ctx.clearRect(0, 0, cw, ch);
               ctx.drawImage(processor.canvas, 0, 0, cw, ch);
@@ -667,12 +695,51 @@ export function ButterflyStage({
         }
       }
 
-      rafId = requestAnimationFrame(renderFrame);
+      if (inViewRef.current && !document.hidden && activeRef.current) {
+        rafId = requestAnimationFrame(renderFrame);
+      }
     };
 
-    rafId = requestAnimationFrame(renderFrame);
+    const wake = () => {
+      if (!rafId && inViewRef.current && !document.hidden && activeRef.current) {
+        lastNow = performance.now();
+        rafId = requestAnimationFrame(renderFrame);
+      }
+    };
+    wakeRenderRef.current = wake;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        const isVisible = entry?.isIntersecting ?? true;
+        inViewRef.current = isVisible;
+        if (isVisible) {
+          if (activeRef.current && !reducedMotion && !document.hidden) {
+            for (let i = 0; i < activeFlights.length; i += 1) {
+              const vid = videoRefs.current[i];
+              if (vid) ensureVideoLoopPlaying(vid, activeFlights[i], false);
+            }
+          }
+          wake();
+        } else {
+          if (rafId) {
+            cancelAnimationFrame(rafId);
+            rafId = 0;
+          }
+          for (let i = 0; i < activeFlights.length; i += 1) {
+            const vid = videoRefs.current[i];
+            if (vid && !vid.paused) vid.pause();
+          }
+        }
+      },
+      { threshold: 0.01 }
+    );
+    observer.observe(stage);
+
+    wake();
 
     return () => {
+      wakeRenderRef.current = null;
+      observer.disconnect();
       cancelAnimationFrame(rafId);
       processor?.dispose();
       if (mouseParallax) {
@@ -723,6 +790,7 @@ export function ButterflyStage({
                 videoRefs.current[index] = el;
               }}
               src={src}
+              crossOrigin="anonymous"
               autoPlay
               loop
               muted

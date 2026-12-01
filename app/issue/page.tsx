@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import styles from './issue.module.css';
@@ -18,7 +19,7 @@ export default function ReadingSample() {
           <p className={styles.intro}>A short piece of sample writing for the online edition.</p>
         </header>
         <figure className={styles.art}>
-          <img src="/assets/bhor-bloom.webp" alt="A blue flower in three stages from closed bud to full bloom" width={1800} height={600} />
+          <Image src="/assets/bhor-bloom.webp" alt="A blue flower in three stages from closed bud to full bloom" width={1800} height={600} sizes="(max-width: 768px) 100vw, 720px" priority />
           <figcaption>Bloom study</figcaption>
         </figure>
         <div className={styles.prose}>

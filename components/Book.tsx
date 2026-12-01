@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import {
   useCallback,
   useEffect,
@@ -220,7 +221,7 @@ export function Book({
     for (let offset = -2; offset <= 5; offset++) {
       const target = pages[currentPage - 1 + offset];
       if (target?.imageUrl) {
-        const preloadImg = new Image();
+        const preloadImg = new window.Image();
         preloadImg.decoding = 'async';
         preloadImg.src = target.imageUrl;
       }
@@ -928,14 +929,15 @@ export function Book({
           data-reader-ui
           className="relative z-20 flex items-center justify-between px-4 pt-4 sm:px-8 sm:pt-5"
         >
-          <div className="flex items-baseline gap-3">
-            <span
-              className="text-2xl tracking-tight sm:text-3xl"
-              style={{ fontFamily: 'var(--font-display), Georgia, serif' }}
-            >
-              {title}
-              <span className={isDark ? 'text-[#a5b6e3]' : 'text-[#3d548d]'}>.</span>
-            </span>
+          <div className="flex items-center gap-3">
+            <Image
+              src={isDark ? '/assets/bhor-logo-white.webp' : '/assets/bhor-logo-navy.webp'}
+              alt={title}
+              width={776}
+              height={428}
+              sizes="120px"
+              className="h-7 w-auto object-contain select-none sm:h-9"
+            />
             <span
               className={`hidden text-xs tracking-wide sm:inline ${isDark ? 'text-[#aeb3bf]' : 'text-[#555a66]'
                 }`}

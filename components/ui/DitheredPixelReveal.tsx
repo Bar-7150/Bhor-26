@@ -1,12 +1,16 @@
 'use client';
 
-import { useEffect, useRef, type CSSProperties } from 'react';
+import { useEffect, useRef, type CSSProperties, type RefObject } from 'react';
 
 export interface DitheredPixelRevealProps {
   /** Image URL to render with fine 1px Bayer dithering */
   src: string;
   /** Scroll-driven reveal progress from 0 (hidden/black) to 1 (fully revealed) */
-  revealProgress: number;
+  revealProgress?: number;
+  /** Optional ref for 60fps scroll-driven progress without React re-renders */
+  revealProgressRef?: RefObject<number>;
+  /** Optional callback to receive the canvas wake trigger */
+  registerWake?: (wake: (() => void) | null) => void;
   /** Dither dot scale in physical pixels (default 1 for crisp 1px fine dithering without blocky pixelation) */
   pixelSize?: number;
   /** Size of the macro pixel blocks for the top-and-bottom opening mask in CSS px (default 22) */
@@ -170,7 +174,9 @@ function compileShader(gl: WebGL2RenderingContext, type: number, source: string)
 
 export function DitheredPixelReveal({
   src,
-  revealProgress,
+  revealProgress = 0,
+  revealProgressRef,
+  registerWake,
   pixelSize = 1,
   revealBlockSize = 22,
   colorLevels = 7,
@@ -180,7 +186,9 @@ export function DitheredPixelReveal({
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const progressRef = useRef(revealProgress);
-  progressRef.current = Math.min(1, Math.max(0, revealProgress));
+  if (!revealProgressRef) {
+    progressRef.current = Math.min(1, Math.max(0, revealProgress));
+  }
 
   const settingsRef = useRef({ pixelSize, revealBlockSize, colorLevels });
   settingsRef.current = { pixelSize, revealBlockSize, colorLevels };
@@ -260,7 +268,7 @@ export function DitheredPixelReveal({
 
     const resize = () => {
       const rect = container.getBoundingClientRect();
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       const w = Math.max(1, Math.round(rect.width * dpr));
       const h = Math.max(1, Math.round(rect.height * dpr));
       if (canvas.width !== w || canvas.height !== h) {
@@ -275,7 +283,8 @@ export function DitheredPixelReveal({
       if (!textureReady || gl.isContextLost()) return;
 
       const s = settingsRef.current;
-      const reveal = progressRef.current;
+      const rawReveal = revealProgressRef ? revealProgressRef.current : progressRef.current;
+      const reveal = Math.min(1, Math.max(0, rawReveal));
 
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
@@ -307,6 +316,7 @@ export function DitheredPixelReveal({
         rafId = requestAnimationFrame(draw);
       }
     };
+    registerWake?.(wakeRef.current);
 
     const observer = new ResizeObserver(() => {
       resize();
@@ -317,6 +327,7 @@ export function DitheredPixelReveal({
 
     return () => {
       cancelAnimationFrame(rafId);
+      registerWake?.(null);
       wakeRef.current = null;
       observer.disconnect();
       if (!gl.isContextLost()) {

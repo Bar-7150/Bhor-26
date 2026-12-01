@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
 
 type Origin = 'top-right' | 'top-left' | 'bottom-right' | 'bottom-left' | 'right' | 'left';
 
@@ -24,6 +24,7 @@ export interface SideRaysProps {
   intro?: boolean;
   lightMode?: boolean;
   opacity?: number;
+  opacityRef?: RefObject<number>;
   maxDevicePixelRatio?: number;
   className?: string;
   style?: CSSProperties;
@@ -274,7 +275,8 @@ const SideRays = ({
   intro = true,
   lightMode = false,
   opacity = 1,
-  maxDevicePixelRatio = 2,
+  opacityRef,
+  maxDevicePixelRatio = 1.5,
   className = '',
   style
 }: SideRaysProps) => {
@@ -307,6 +309,8 @@ const SideRays = ({
   };
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
+  const opacityRefProp = useRef(opacityRef);
+  opacityRefProp.current = opacityRef;
 
   useEffect(() => {
     wakeRef.current?.();
@@ -419,7 +423,8 @@ const SideRays = ({
       gl.uniform1f(u.uGlow, s.glow);
       gl.uniform1f(u.uSaturation, s.saturation);
       gl.uniform1f(u.uDust, s.dust);
-      gl.uniform1f(u.uOpacity, s.opacity);
+      const effectiveOpacity = opacityRefProp.current ? clamp(opacityRefProp.current.current, 0, 1) : s.opacity;
+      gl.uniform1f(u.uOpacity, effectiveOpacity);
       gl.uniform1f(u.uReveal, 1 - Math.pow(1 - reveal, 3));
       gl.uniform1f(u.uLight, s.light ? 1 : 0);
       gl.uniform3f(u.uFrame, s.frame.flipX, s.frame.flipY, s.frame.side);

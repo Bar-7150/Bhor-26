@@ -1,7 +1,17 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+
+const PALETTE_STEPS = 16;
+const DOT_PALETTE = Array.from({ length: PALETTE_STEPS }, (_, idx) => {
+  const mix = idx / (PALETTE_STEPS - 1);
+  const red = Math.round(108 + mix * 74);
+  const green = Math.round(138 + mix * 64);
+  const blue = Math.round(218 + mix * 28);
+  return `rgb(${red}, ${green}, ${blue})`;
+});
 
 const BAYER_8X8 = [
   [0, 32, 8, 40, 2, 34, 10, 42],
@@ -85,7 +95,9 @@ export default function DitheredFooter() {
     let dpr = 1;
     let rafId = 0;
     let inView = false;
+    let lastDraw = 0;
     let fontFamily = 'Georgia, serif';
+    const buckets: number[][] = Array.from({ length: PALETTE_STEPS }, () => []);
 
     const resolveDisplayFont = () => {
       const sample = document.querySelector<HTMLElement>('#colophon .footer-brand-title');
@@ -124,7 +136,7 @@ export default function DitheredFooter() {
       const rect = band.getBoundingClientRect();
       width = Math.max(1, Math.floor(rect.width));
       height = Math.max(1, Math.floor(rect.height));
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       canvas.style.width = `${width}px`;
@@ -136,6 +148,7 @@ export default function DitheredFooter() {
 
     const draw = (now: number) => {
       if (width === 0 || height === 0) return;
+      lastDraw = now;
       const t = now * 0.001;
       const pitch = width < 640 ? 4 : 5;
       const dotSize = width < 640 ? 2.6 : 3.2;
@@ -148,44 +161,59 @@ export default function DitheredFooter() {
       const ptr = pointerRef.current;
       const px = ptr.x * width;
       const py = ptr.y * height;
+      const radiusSq = 180 * 180;
+
+      for (let b = 0; b < PALETTE_STEPS; b++) {
+        buckets[b].length = 0;
+      }
+
+      const colWaveA = new Float32Array(cols);
+      for (let c = 0; c < cols; c++) {
+        colWaveA[c] = Math.sin((c * pitch / width) * 7.5 + t * 0.55) * 0.08;
+      }
 
       for (let r = 0; r < rows; r++) {
         const y = r * pitch;
         const ny = y / height;
-        // Organic horizontal skyline wave along top edge of dither field
         const baseGradient = Math.pow(Math.max(0, (ny - 0.04) / 0.96), 1.38);
+        const bayerRow = BAYER_8X8[r & 7];
+        const dy = y - py;
+        const dySq = dy * dy;
+        const checkPointer = ptr.active && dySq < radiusSq;
 
         for (let c = 0; c < cols; c++) {
           const x = c * pitch;
           const nx = x / width;
 
-          const waveA = Math.sin(nx * 7.5 + t * 0.55) * 0.08;
           const waveB = Math.cos(nx * 14.0 - t * 0.4 + ny * 3.0) * 0.05;
           const shimmer = Math.sin(c * 0.43 + r * 0.31 + t * 1.4) * 0.045;
 
           let hoverBoost = 0;
-          if (ptr.active) {
+          if (checkPointer) {
             const dx = x - px;
-            const dy = y - py;
-            const distSq = dx * dx + dy * dy;
-            const radiusSq = 180 * 180;
+            const distSq = dx * dx + dySq;
             if (distSq < radiusSq) {
               hoverBoost = (1 - distSq / radiusSq) * 0.32;
             }
           }
 
-          const density = Math.min(1.06, Math.max(0, baseGradient + waveA + waveB + shimmer + hoverBoost));
-          const threshold = (BAYER_8X8[r & 7][c & 7] + 0.5) / 64;
+          const density = baseGradient + colWaveA[c] + waveB + shimmer + hoverBoost;
+          const threshold = (bayerRow[c & 7] + 0.5) / 64;
 
           if (density > threshold) {
-            // Shift luminosity subtly from deep mist indigo near top to bright sky-mist near bottom / pointer
-            const mix = Math.min(1, ny * 0.85 + hoverBoost * 1.2);
-            const red = Math.round(108 + mix * 74);
-            const green = Math.round(138 + mix * 64);
-            const blue = Math.round(218 + mix * 28);
-            ctx.fillStyle = `rgb(${red}, ${green}, ${blue})`;
-            ctx.fillRect(x, y, dotSize, dotSize);
+            const mix = Math.min(1, Math.max(0, ny * 0.85 + hoverBoost * 1.2));
+            const bucketIdx = Math.min(PALETTE_STEPS - 1, (mix * (PALETTE_STEPS - 1) + 0.5) | 0);
+            buckets[bucketIdx].push(x, y);
           }
+        }
+      }
+
+      for (let b = 0; b < PALETTE_STEPS; b++) {
+        const coords = buckets[b];
+        if (coords.length === 0) continue;
+        ctx.fillStyle = DOT_PALETTE[b];
+        for (let i = 0; i < coords.length; i += 2) {
+          ctx.fillRect(coords[i], coords[i + 1], dotSize, dotSize);
         }
       }
 
@@ -200,11 +228,13 @@ export default function DitheredFooter() {
 
     const tick = (now: number) => {
       const sequencePaused = document.documentElement.dataset.motionPaused === 'true';
-      if (!inView || reducedQuery.matches || sequencePaused) {
+      if (!inView || document.hidden || reducedQuery.matches || sequencePaused) {
         rafId = 0;
         return;
       }
-      draw(now);
+      if (now - lastDraw >= 32) {
+        draw(now);
+      }
       rafId = requestAnimationFrame(tick);
     };
 
@@ -292,11 +322,18 @@ export default function DitheredFooter() {
           <div className="flex flex-col justify-between gap-8 lg:col-span-5">
             <div>
               <a
-                className="footer-brand-title inline-block text-4xl leading-none text-[#f0f0ec] no-underline sm:text-[2.75rem]"
+                className="footer-brand-title inline-block no-underline"
                 href="#top"
-                aria-label="Bhor, back to top"
+                aria-label="Bhor 2026, back to top"
               >
-                Bhor<span className="text-[#a5b6e3]">.</span>
+                <Image
+                  src="/assets/bhor-logo-white.webp"
+                  alt="ভোর ২০২৬ — Bhor 2026"
+                  width={776}
+                  height={428}
+                  sizes="140px"
+                  className="h-10 w-auto object-contain select-none sm:h-12"
+                />
               </a>
               <p className="mt-4 max-w-[34ch] text-sm leading-relaxed text-[#aeb3bf]">
                 A magazine of writing, visual art, and nocturnal stories from Kalyani Government Engineering College.
