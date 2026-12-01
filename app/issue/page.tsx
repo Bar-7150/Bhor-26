@@ -9,7 +9,7 @@ export default function ReadingSample() {
     <main className={styles.page}>
       <nav className={styles.nav} aria-label="Publication navigation">
         <Link href="/#issue">← Current issue</Link>
-        <Link href="/#archive">Archive</Link>
+        <Link href="/archive">Archive</Link>
       </nav>
       <article className={styles.article} aria-labelledby="sample-title">
         <header className={styles.header}>

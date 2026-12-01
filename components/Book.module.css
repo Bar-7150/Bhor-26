@@ -1,0 +1,7 @@
+.bookStage {
+  will-change: transform;
+}
+
+.turningLeaf {
+  will-change: clip-path, transform;
+}
