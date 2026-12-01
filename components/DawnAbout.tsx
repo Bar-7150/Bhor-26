@@ -5,17 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { TextEffect } from '@/components/core/text-effect';
 import CursorImageTrail from '@/components/ui/CursorImageTrail';
-
-const TRAIL_IMAGES = [
-  '/assets/bhor-orchid.webp',
-  '/assets/bhor-bloom.webp',
-  '/assets/bhor-gesture.webp',
-  '/assets/bhor-fold.webp',
-  '/assets/bloom-bud.webp',
-  '/assets/bloom-opening.webp',
-  '/assets/bloom-open.webp',
-  '/assets/meadow-bg.webp',
-];
+import { ESPEKTRO_TRAIL_IMAGES } from '@/lib/cloudinary';
 
 const EASE_OUT_EXPO = [0.22, 1, 0.36, 1] as const;
 
@@ -36,7 +26,7 @@ export default function DawnAbout() {
     <section aria-label="About Bhor" className="dawn-about">
       {hasFinePointer && !reducedMotion && (
         <CursorImageTrail
-          images={TRAIL_IMAGES}
+          images={ESPEKTRO_TRAIL_IMAGES}
           theme="light"
           requireFullView
           avoidRef={copyRef}
