@@ -28,8 +28,8 @@ const POOL_SIZE = 12;
 
 export function CursorImageTrail({
   images,
-  threshold = 85,
-  minIntervalMs = 45,
+  threshold = 145,
+  minIntervalMs = 115,
   durationMs = 1150,
   active = true,
   theme = 'dark',
@@ -116,7 +116,6 @@ export function CursorImageTrail({
         img.src = nextSrc;
       }
 
-      const tilt = ((imageIndex % 2 === 0 ? 1 : -1) * (3 + ((imageIndex * 7) % 8))).toFixed(1);
       const driftX = (((imageIndex * 13) % 24) - 12).toFixed(1);
       const driftY = (14 + ((imageIndex * 5) % 16)).toFixed(1);
 
@@ -128,21 +127,21 @@ export function CursorImageTrail({
         [
           {
             opacity: 0,
-            transform: `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%) scale(0.72) rotate(${tilt}deg)`,
+            transform: `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%) scale(0.76)`,
           },
           {
             opacity: 0.92,
-            transform: `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%) scale(1) rotate(${tilt}deg)`,
+            transform: `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%) scale(1)`,
             offset: 0.16,
           },
           {
             opacity: 0.85,
-            transform: `translate3d(${x + Number(driftX) * 0.4}px, ${y + Number(driftY) * 0.3}px, 0) translate(-50%, -50%) scale(0.98) rotate(${tilt}deg)`,
+            transform: `translate3d(${x + Number(driftX) * 0.4}px, ${y + Number(driftY) * 0.3}px, 0) translate(-50%, -50%) scale(0.98)`,
             offset: 0.55,
           },
           {
             opacity: 0,
-            transform: `translate3d(${x + Number(driftX)}px, ${y + Number(driftY)}px, 0) translate(-50%, -50%) scale(0.84) rotate(${tilt}deg)`,
+            transform: `translate3d(${x + Number(driftX)}px, ${y + Number(driftY)}px, 0) translate(-50%, -50%) scale(0.86)`,
           },
         ],
         {

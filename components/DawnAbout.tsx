@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { TextEffect } from '@/components/core/text-effect';
@@ -53,7 +54,24 @@ export default function DawnAbout() {
               Bhor is the annual magazine of Kalyani Government Engineering College, published by the
               KGEC Students’ Union. It brings together student writing, visual art, and stories from campus.
             </p>
-            <div aria-hidden="true" className="mx-auto mt-6 h-px w-16 bg-[#243973]/20 sm:mt-7 sm:w-20" />
+            <div aria-hidden="true" className="mx-auto mt-6 flex items-center justify-center gap-2 opacity-80 select-none sm:mt-7">
+              <Image
+                src="/assets/about-ornament.webp"
+                alt=""
+                width={701}
+                height={276}
+                style={{ imageRendering: 'pixelated' }}
+                className="h-auto w-20 sm:w-24"
+              />
+              <Image
+                src="/assets/about-ornament.webp"
+                alt=""
+                width={701}
+                height={276}
+                style={{ imageRendering: 'pixelated' }}
+                className="h-auto w-20 -scale-x-100 sm:w-24"
+              />
+            </div>
           </>
         ) : (
           <>
@@ -79,11 +97,28 @@ export default function DawnAbout() {
 
             <motion.div
               aria-hidden="true"
-              initial={{ opacity: 0, scaleX: 0 }}
-              animate={{ opacity: 1, scaleX: 1 }}
-              transition={{ duration: 0.6, delay: 0.62, ease: EASE_OUT_EXPO }}
-              className="mx-auto mt-6 h-px w-16 origin-center bg-[#243973]/20 sm:mt-7 sm:w-20"
-            />
+              initial={{ opacity: 0, y: 8, scale: 0.92 }}
+              animate={{ opacity: 0.85, y: 0, scale: 1 }}
+              transition={{ duration: 0.65, delay: 0.62, ease: EASE_OUT_EXPO }}
+              className="mx-auto mt-6 flex items-center justify-center gap-2 select-none sm:mt-7"
+            >
+              <Image
+                src="/assets/about-ornament.webp"
+                alt=""
+                width={701}
+                height={276}
+                style={{ imageRendering: 'pixelated' }}
+                className="h-auto w-20 sm:w-24"
+              />
+              <Image
+                src="/assets/about-ornament.webp"
+                alt=""
+                width={701}
+                height={276}
+                style={{ imageRendering: 'pixelated' }}
+                className="h-auto w-20 -scale-x-100 sm:w-24"
+              />
+            </motion.div>
           </>
         )}
       </div>
