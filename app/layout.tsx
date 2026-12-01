@@ -22,6 +22,8 @@ export const metadata: Metadata = {
     'magazine',
     'Bhor',
     'Bhor 2k26',
+    'Bhor 2026',
+    "Bhor '26",
     'student contributions',
     'engineering',
     'creativity',
