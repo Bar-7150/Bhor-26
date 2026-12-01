@@ -60,7 +60,10 @@ interface TextParticle {
   color: string;
   maxAlpha: number;
   alpha: number;
+  appearAt: number;
   delay: number;
+  phase: number;
+  twistRad: number;
   swirlSign: number;
   swirlAmp: number;
   scatterVx: number;
@@ -144,6 +147,8 @@ export function ParticleText({
     let dustParticles: DustParticle[] = [];
     let loadedImage: HTMLImageElement | null = null;
     let wasScattering = false;
+    let centerX = 0;
+    let centerY = 0;
     const pointer = { x: -9999, y: -9999, active: false };
 
     const buildParticles = () => {
@@ -165,6 +170,8 @@ export function ParticleText({
 
       const cx = width / 2;
       const cy = height * propsRef.current.centerYRatio;
+      centerX = cx;
+      centerY = cy;
 
       octx.clearRect(0, 0, width, height);
 
@@ -214,19 +221,6 @@ export function ParticleText({
         return (alphaByte * lum) / 255;
       };
 
-      // Scan bounds for left-to-right + organic staggered arrival
-      let minX = width;
-      let maxX = 0;
-      for (let y = 0; y < height; y += step) {
-        for (let x = 0; x < width; x += step) {
-          if (sampleStrength((y * width + x) * 4) > 70) {
-            if (x < minX) minX = x;
-            if (x > maxX) maxX = x;
-          }
-        }
-      }
-      const spanX = Math.max(1, maxX - minX);
-
       const nextText: TextParticle[] = [];
       for (let y = 0; y < height; y += step) {
         for (let x = 0; x < width; x += step) {
@@ -245,14 +239,24 @@ export function ParticleText({
               else sx = width * (0.78 + Math.random() * 0.22);
             }
 
-            const normX = (x - minX) / spanX;
-            const delay = clamp01(normX * 0.32 + Math.random() * 0.42);
+            const delay = Math.random() * 0.38;
+            const appearAt = Math.random() * 0.28;
+            const maxHalfDiag = Math.max(1, Math.hypot(width * 0.5, height * 0.5));
+            const radialFactor = Math.hypot(sx - cx, sy - cy) / maxHalfDiag;
+            const twistRad = 1.65 + radialFactor * 1.15 + (Math.random() - 0.5) * 0.45;
+            const phase = Math.random() * Math.PI * 2;
+            const cosInit = Math.cos(twistRad);
+            const sinInit = Math.sin(twistRad);
+            const rxInit = sx - cx;
+            const ryInit = sy - cy;
+            const initX = cx + rxInit * cosInit - ryInit * sinInit;
+            const initY = cy + rxInit * sinInit + ryInit * cosInit;
             const outAngle = Math.atan2(y - cy, x - cx) + (Math.random() - 0.5) * 0.65;
             const outSpeed = 2.6 + Math.random() * 7.2;
 
             nextText.push({
-              x: sx,
-              y: sy,
+              x: initX,
+              y: initY,
               startX: sx,
               startY: sy,
               originX: x,
@@ -263,9 +267,12 @@ export function ParticleText({
               color: palette[Math.floor(Math.random() * palette.length)],
               maxAlpha: Math.min(1, strengthByte / 255),
               alpha: 0,
+              appearAt,
               delay,
+              phase,
+              twistRad,
               swirlSign: Math.random() < 0.5 ? -1 : 1,
-              swirlAmp: 18 + Math.random() * 68,
+              swirlAmp: 14 + Math.random() * 38,
               scatterVx: Math.cos(outAngle) * outSpeed,
               scatterVy: Math.sin(outAngle) * outSpeed,
             });
@@ -406,20 +413,40 @@ export function ParticleText({
           p.y += p.vy;
           p.alpha = Math.max(0, p.alpha - 0.011);
         } else {
-          // Map overall loader progress [0..1] into each particle's staggered arrival [0..1]
-          const localT = clamp01((prog - p.delay) / Math.max(0.25, 0.92 - p.delay));
-          const easedT = 1 - Math.pow(1 - localT, 3);
+          // Continuous motion from frame 0: random appearance + flowing wave + spiral twist into logo
+          const localT = clamp01((prog - p.delay) / Math.max(0.45, 0.96 - p.delay));
+          const convergeT = 1 - Math.pow(1 - localT, 2.2);
+          const motionT = clamp01(prog * 0.16 + convergeT * 0.84);
 
-          // Curved orbital arc during flight so particles swirl gracefully into place
-          const arc = Math.sin(localT * Math.PI) * p.swirlAmp * p.swirlSign;
           const dxSpan = p.originX - p.startX;
           const dySpan = p.originY - p.startY;
           const spanLen = Math.hypot(dxSpan, dySpan) || 1;
           const perpX = -dySpan / spanLen;
           const perpY = dxSpan / spanLen;
 
-          const targetX = p.startX + dxSpan * easedT + perpX * arc;
-          const targetY = p.startY + dySpan * easedT + perpY * arc;
+          const baseX = p.startX + dxSpan * motionT;
+          const baseY = p.startY + dySpan * motionT;
+
+          // Cohesive spiral twist around logo center that unwinds cleanly as particles arrive
+          const twistEnvelope = Math.pow(1 - motionT, 1.35);
+          const flowOsc = Math.sin(elapsedSec * 0.95 + p.phase) * 0.08 * (1 - motionT);
+          const theta = p.twistRad * twistEnvelope + flowOsc;
+          const cosT = Math.cos(theta);
+          const sinT = Math.sin(theta);
+          const rx = baseX - centerX;
+          const ry = baseY - centerY;
+          const twistedX = centerX + rx * cosT - ry * sinT;
+          const twistedY = centerY + rx * sinT + ry * cosT;
+
+          // Continuous undulating wave pattern along the inward flow
+          const wave =
+            Math.sin(motionT * Math.PI * 2 + p.phase + elapsedSec * 1.15) *
+            p.swirlAmp *
+            p.swirlSign *
+            (1 - motionT);
+
+          const targetX = twistedX + perpX * wave;
+          const targetY = twistedY + perpY * wave;
 
           if (mouseEnabled && pointer.active && localT > 0.65) {
             const dx = p.x - pointer.x;
@@ -442,9 +469,9 @@ export function ParticleText({
           p.x += p.vx;
           p.y += p.vy;
 
-          const appearT = clamp01(localT / 0.22);
-          const targetAlpha = localT <= 0.001 ? 0 : p.maxAlpha * appearT * (0.35 + 0.65 * easedT);
-          p.alpha += (targetAlpha - p.alpha) * 0.1;
+          const appearT = clamp01((prog - p.appearAt) / 0.22);
+          const targetAlpha = p.maxAlpha * appearT * (0.35 + 0.65 * motionT);
+          p.alpha += (targetAlpha - p.alpha) * 0.12;
         }
 
         if (p.alpha <= 0.01) continue;
