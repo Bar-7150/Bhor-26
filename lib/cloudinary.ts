@@ -96,6 +96,29 @@ export function pageUrl(id: string, page: number, w = 1400): string {
   return `${BASE_UPLOAD_URL}/w_${w},q_auto,f_auto/${id}/${formatPageSlug(page)}.${PAGE_FORMAT}`;
 }
 
+const ESPEKTRO_FOLDER = 'bhor-magazine/espektro';
+const ESPEKTRO_SLUGS = [
+  'espektro1',
+  'espektro2',
+  'espektro3',
+  'espektro4',
+  'espektro5',
+  'espektro6',
+  'espektro7',
+  'espektro8',
+  'espektro9',
+  'espektro10',
+] as const;
+
+/** Optimised Cloudinary delivery URL for an Espektro gallery image. */
+export function espektroImageUrl(slug: string, w = 800): string {
+  return `${BASE_UPLOAD_URL}/w_${w},q_auto,f_auto/${ESPEKTRO_FOLDER}/${slug}.webp`;
+}
+
+export const ESPEKTRO_TRAIL_IMAGES: readonly string[] = ESPEKTRO_SLUGS.map((slug) =>
+  espektroImageUrl(slug)
+);
+
 /** Attachment download URL for a Cloudinary magazine PDF (`id.pdf`). */
 export function pdfDownload(id: string): string {
   return `${BASE_UPLOAD_URL}/fl_attachment/${id}.pdf`;
