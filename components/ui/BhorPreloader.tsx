@@ -4,10 +4,10 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import ParticleText from './ParticleText';
 
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
-const COLLECT_DURATION_MS = 3800;
-const HOLD_BEFORE_BURST_MS = 850;
-const BURST_LEAD_MS = 280;
-const CROSS_DISSOLVE_MS = 950;
+const COLLECT_DURATION_MS = 7200;
+const HOLD_BEFORE_BURST_MS = 1200;
+const BURST_LEAD_MS = 360;
+const CROSS_DISSOLVE_MS = 1500;
 
 function subscribeToReducedMotion(onChange: () => void) {
   const preference = window.matchMedia(REDUCED_MOTION_QUERY);
@@ -82,15 +82,10 @@ export function BhorPreloader({
       if (finished) return;
 
       const timeRatio = Math.min(1, (now - start) / COLLECT_DURATION_MS);
-      // Gentle ease-in-out so particles slowly gather and settle cleanly into the logo
-      const easedTime =
-        timeRatio < 0.5
-          ? 2 * timeRatio * timeRatio
-          : 1 - Math.pow(-2 * timeRatio + 2, 2) / 2;
 
-      // Cap at 0.94 until assets are ready, then allow full 1.0 collection
+      // Cap at 0.94 until assets are ready, then advance continuously to 1.0 with no startup stall
       const maxAllowed = readyRef.current ? 1 : Math.min(0.94, 0.4 + assetProgressRef.current * 0.54);
-      const nextProgress = Math.min(easedTime, maxAllowed);
+      const nextProgress = Math.min(timeRatio, maxAllowed);
       setRawProgress(nextProgress);
 
       if (timeRatio < 1 || !readyRef.current || nextProgress < 0.999) {
@@ -127,7 +122,7 @@ export function BhorPreloader({
       role="status"
       aria-live="polite"
       aria-label="Loading Bhor 26"
-      className={`fixed inset-0 z-50 bg-[#05060a] transition-opacity duration-[950ms] ease-out ${
+      className={`fixed inset-0 z-50 bg-[#05060a] transition-opacity duration-[1100ms] ease-out ${
         isExiting ? 'pointer-events-none opacity-0' : 'opacity-100'
       }`}
     >
@@ -151,8 +146,8 @@ export function BhorPreloader({
             particleSize={1.85}
             particleGap={2}
             mouseControls={{ enabled: false }}
-            friction={0.88}
-            ease={0.025}
+            friction={0.85}
+            ease={0.032}
             autoFit
             scatterOut={isBursting || isExiting}
             ambientDust={false}
