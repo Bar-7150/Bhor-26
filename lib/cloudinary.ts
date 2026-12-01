@@ -30,7 +30,7 @@ export const EDITIONS: Record<EditionKey, EditionConfig> = {
     editionLabel: 'Edition V',
     title: 'Bhor ’26',
     subtitle: 'A magazine of writing and art',
-    totalPages: 80,
+    totalPages: 81,
     hasPdf: true,
   },
   '2025': {

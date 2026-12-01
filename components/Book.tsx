@@ -85,7 +85,7 @@ function PageSheet({
           src={page.imageUrl}
           alt={page.title}
           draggable={false}
-          className="h-full w-full object-contain"
+          className="h-full w-full object-cover"
           decoding="async"
         />
       </div>
@@ -176,7 +176,7 @@ export function Book({
 
       const availableWidth = vw - (mobile ? 28 : 112);
       const availableHeight = vh - (mobile ? 150 : 176);
-      const aspect = 0.73;
+      const aspect = 1241 / 1755;
 
       if (mobile) {
         let width = Math.min(availableWidth, availableHeight * aspect);
