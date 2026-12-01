@@ -79,13 +79,13 @@ function PageSheet({
       className={`relative flex h-full w-full flex-col overflow-hidden select-none ${isDark ? 'bg-[#0d1019]' : 'bg-white'
         }`}
     >
-      <div className="relative flex-1 overflow-hidden">
+      <div className="relative min-h-0 flex-1 overflow-hidden">
         <img
           src={page.imageUrl}
           alt={page.title}
           draggable={false}
-          className="h-full w-full object-cover"
-          loading={page.pageNumber <= 6 ? 'eager' : 'lazy'}
+          className="h-full w-full object-contain"
+          decoding="async"
         />
       </div>
 
@@ -214,6 +214,18 @@ export function Book({
   useEffect(() => {
     setPageInput(String(currentPage));
   }, [currentPage]);
+
+  // Preload adjacent magazine pages from Cloudinary so flips render without delay
+  useEffect(() => {
+    for (let offset = -2; offset <= 5; offset++) {
+      const target = pages[currentPage - 1 + offset];
+      if (target?.imageUrl) {
+        const preloadImg = new Image();
+        preloadImg.decoding = 'async';
+        preloadImg.src = target.imageUrl;
+      }
+    }
+  }, [currentPage, pages]);
 
   useEffect(() => {
     const onFullscreenChange = () => {
