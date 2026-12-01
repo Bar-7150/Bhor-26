@@ -10,6 +10,8 @@ import {
   type MouseEvent,
   type PointerEvent,
 } from 'react';
+import GlyphSwell from '@/components/ui/glyph-swell';
+import { GlassButton, glassDockClass } from '@/components/ui/glass-button';
 import { normalizeMagazinePages, type MagazinePage } from '@/lib/cloudinary';
 import {
   computeFoldGeometry,
@@ -47,6 +49,10 @@ const ZOOM_STEP = 0.25;
 const FLIP_DURATION_MS = 680;
 const SINGLE_FLIP_DURATION_MS = 560;
 
+// Module-level tuples keep GlyphSwell canvas initialized across 60fps page turns
+const GLYPH_COLORS_DARK: [string, string, string] = ['#090a0e', '#3a4a78', '#a5b6e3'];
+const GLYPH_COLORS_LIGHT: [string, string, string] = ['#ffffff', '#94a0b8', '#243973'];
+
 const clamp = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, value));
 
@@ -71,7 +77,7 @@ function PageSheet({
   return (
     <div
       className={`relative flex h-full w-full flex-col overflow-hidden select-none ${
-        isDark ? 'bg-[#0d1019]' : 'bg-[#f4f1ea]'
+        isDark ? 'bg-[#0d1019]' : 'bg-white'
       }`}
     >
       <div className="relative flex-1 overflow-hidden">
@@ -114,7 +120,7 @@ export function Book({
   title = 'Bhor ’26',
   subtitle = 'A magazine of writing and art',
   pdfUrl = '',
-  initialTheme = 'dark',
+  initialTheme = 'light',
 }: BookProps) {
   const pages = useMemo(() => normalizeMagazinePages(rawPages), [rawPages]);
   const totalPages = pages.length;
@@ -883,25 +889,29 @@ export function Book({
   }, [effectiveFold, offsetX, pageSize.height, pageSize.width, stageH, stageW]);
 
   return (
-    <div
-      onPointerDown={handleStagePointerDown}
-      onPointerMove={handleStagePointerMove}
-      onPointerUp={handleStagePointerUp}
-      onClick={handleStageClick}
-      className={`relative flex h-screen w-full flex-col justify-between overflow-hidden transition-colors duration-300 ${
-        zoom > 1 ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'
-      } ${isDark ? 'bg-[#090a0e] text-[#f0f0ec]' : 'bg-[#ece8de] text-[#090a0e]'}`}
+    <GlyphSwell
+      colors={isDark ? GLYPH_COLORS_DARK : GLYPH_COLORS_LIGHT}
+      className="h-screen w-full"
     >
-      {/* Ambient Bhor glow matching site palette */}
       <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background: isDark
-            ? 'radial-gradient(ellipse at 50% 42%, rgba(41, 60, 112, 0.34) 0%, rgba(16, 20, 33, 0.38) 42%, rgba(9, 10, 14, 0.96) 80%)'
-            : 'radial-gradient(ellipse at 50% 42%, rgba(165, 182, 227, 0.28) 0%, rgba(236, 232, 222, 0.7) 58%, rgba(220, 214, 202, 0.95) 100%)',
-        }}
-      />
+        onPointerDown={handleStagePointerDown}
+        onPointerMove={handleStagePointerMove}
+        onPointerUp={handleStagePointerUp}
+        onClick={handleStageClick}
+        className={`relative flex h-full w-full flex-col justify-between overflow-hidden transition-colors duration-300 ${
+          zoom > 1 ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'
+        } ${isDark ? 'text-[#f0f0ec]' : 'text-[#090a0e]'}`}
+      >
+        {/* Soft vignette over GlyphSwell to frame the magazine spread */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background: isDark
+              ? 'radial-gradient(ellipse at 50% 45%, rgba(41, 60, 112, 0.14) 0%, rgba(9, 10, 14, 0.12) 55%, rgba(9, 10, 14, 0.55) 100%)'
+              : 'radial-gradient(ellipse at 50% 45%, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.04) 58%, rgba(235, 239, 248, 0.42) 100%)',
+          }}
+        />
 
       {/* Minimal Header */}
       <header
@@ -1175,219 +1185,198 @@ export function Book({
         </div>
       )}
 
-      {/* Floating Pill Toolbar */}
+      {/* Floating Apple Liquid Glass Pill Toolbar */}
       <div
         data-reader-ui
         className="fixed inset-x-0 bottom-4 z-30 flex justify-center px-3 sm:bottom-6"
       >
         <div
-          className={`flex max-w-full items-center gap-1 overflow-x-auto rounded-full border px-2 py-1.5 shadow-[0_12px_40px_rgba(0,0,0,0.45)] backdrop-blur-xl sm:gap-2 sm:px-3 sm:py-2 ${
-            isDark
-              ? 'border-[#303443] bg-[#101421]/92 text-[#f0f0ec]'
-              : 'border-[#d6d1c6] bg-[#faf7f0]/95 text-[#25221e]'
+          data-tone={isDark ? 'dark' : 'light'}
+          className={`${glassDockClass} flex max-w-[calc(100vw-1rem)] items-center gap-1.5 overflow-x-auto px-2.5 py-2 sm:gap-2 sm:overflow-visible sm:px-3 sm:py-2 ${
+            isDark ? 'text-[#f0f0ec]' : 'text-[#090a0e]'
           }`}
         >
-          {/* Previous Page */}
-          <button
-            type="button"
-            onClick={() => flipPrev('bottom')}
-            disabled={!canGoPrev}
-            aria-label="Previous page"
-            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition disabled:opacity-30 sm:h-9 sm:w-9 ${
-              isDark ? 'hover:bg-white/10' : 'hover:bg-black/5'
-            }`}
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="m15 18-6-6 6-6" />
-            </svg>
-          </button>
+          {/* Page Turn Cluster */}
+          <div className="flex shrink-0 items-center gap-1.5">
+            <GlassButton
+              size="icon"
+              tone={isDark ? 'dark' : 'light'}
+              onClick={() => flipPrev('bottom')}
+              disabled={!canGoPrev}
+              aria-label="Previous page"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="m15 18-6-6 6-6" />
+              </svg>
+            </GlassButton>
 
-          {/* Editable Page Counter Pill */}
-          <form
-            onSubmit={handlePageJumpSubmit}
-            className={`flex shrink-0 items-center gap-1.5 rounded-full border px-2 py-1 text-xs sm:px-2.5 sm:text-sm ${
-              isDark
-                ? 'border-[#303443] bg-[#090a0e]/70 text-[#aeb3bf]'
-                : 'border-[#d8d3c8] bg-[#f1ece2] text-[#5e584f]'
-            }`}
-          >
-            <input
-              type="text"
-              inputMode="numeric"
-              aria-label="Current page number"
-              value={pageInput}
-              onChange={(e) => setPageInput(e.target.value.replace(/[^0-9]/g, ''))}
-              onBlur={handlePageJumpSubmit}
-              className={`w-8 rounded px-1 py-0.5 text-center text-xs font-medium tabular-nums outline-none sm:w-9 sm:text-sm ${
+            {/* Editable Page Counter Pill */}
+            <form
+              onSubmit={handlePageJumpSubmit}
+              className={`flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-xs backdrop-blur-md transition sm:h-9 sm:px-3 sm:text-sm ${
                 isDark
-                  ? 'bg-[#1a2033] text-[#f0f0ec] focus:ring-1 focus:ring-[#a5b6e3]'
-                  : 'bg-[#e3ddd2] text-[#25221e] focus:ring-1 focus:ring-[#7a8fc2]'
+                  ? 'border-white/12 bg-white/[0.06] text-[#aeb3bf] shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]'
+                  : 'border-black/[0.07] bg-white/75 text-[#555a66] shadow-[0_2px_6px_rgba(15,23,42,0.05),inset_0_1px_0_rgba(255,255,255,0.95)]'
               }`}
-            />
-            <span className="pr-1 tabular-nums">/ {totalPages}</span>
-          </form>
+            >
+              <input
+                type="text"
+                inputMode="numeric"
+                aria-label="Current page number"
+                value={pageInput}
+                onChange={(e) => setPageInput(e.target.value.replace(/[^0-9]/g, ''))}
+                onBlur={handlePageJumpSubmit}
+                className={`w-7 rounded-full px-1 py-0.5 text-center text-xs font-medium tabular-nums outline-none sm:w-8 sm:text-sm ${
+                  isDark
+                    ? 'bg-white/12 text-[#f0f0ec] focus:ring-1 focus:ring-[#a5b6e3]'
+                    : 'bg-black/[0.06] text-[#090a0e] focus:ring-1 focus:ring-[#243973]'
+                }`}
+              />
+              <span className="tabular-nums">/ {totalPages}</span>
+            </form>
 
-          {/* Next Page */}
-          <button
-            type="button"
-            onClick={() => flipNext('bottom')}
-            disabled={!canGoNext}
-            aria-label="Next page"
-            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition disabled:opacity-30 sm:h-9 sm:w-9 ${
-              isDark ? 'hover:bg-white/10' : 'hover:bg-black/5'
-            }`}
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="m9 18 6-6-6-6" />
-            </svg>
-          </button>
+            <GlassButton
+              size="icon"
+              tone={isDark ? 'dark' : 'light'}
+              onClick={() => flipNext('bottom')}
+              disabled={!canGoNext}
+              aria-label="Next page"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="m9 18 6-6-6-6" />
+              </svg>
+            </GlassButton>
+          </div>
 
           {/* Divider */}
-          <span className={`mx-0.5 h-5 w-px shrink-0 ${isDark ? 'bg-[#303443]' : 'bg-[#d8d3c8]'}`} />
+          <span className={`mx-0.5 h-5 w-px shrink-0 ${isDark ? 'bg-white/15' : 'bg-black/10'}`} />
 
-          {/* Zoom Out */}
-          <button
-            type="button"
-            onClick={handleZoomOut}
-            disabled={zoom <= MIN_ZOOM}
-            aria-label="Zoom out"
-            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition disabled:opacity-30 sm:h-9 sm:w-9 ${
-              isDark ? 'hover:bg-white/10' : 'hover:bg-black/5'
-            }`}
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="11" cy="11" r="7" />
-              <path d="m21 21-4.3-4.3" />
-              <path d="M8 11h6" />
-            </svg>
-          </button>
-
-          {/* Zoom Percentage Pill */}
-          <button
-            type="button"
-            onClick={handleZoomReset}
-            title="Reset zoom to 100%"
-            className={`shrink-0 rounded-full border px-2.5 py-1 text-xs font-medium tabular-nums transition sm:px-3.5 sm:py-1.5 sm:text-sm ${
-              isDark
-                ? 'border-[#303443] bg-[#1a2033] text-[#f0f0ec] hover:border-[#a5b6e3]'
-                : 'border-[#d8d3c8] bg-[#eae4d8] text-[#25221e] hover:border-[#8a9bc9]'
-            }`}
-          >
-            {Math.round(zoom * 100)}%
-          </button>
-
-          {/* Zoom In */}
-          <button
-            type="button"
-            onClick={handleZoomIn}
-            disabled={zoom >= MAX_ZOOM}
-            aria-label="Zoom in"
-            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition disabled:opacity-30 sm:h-9 sm:w-9 ${
-              isDark ? 'hover:bg-white/10' : 'hover:bg-black/5'
-            }`}
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="11" cy="11" r="7" />
-              <path d="m21 21-4.3-4.3" />
-              <path d="M11 8v6" />
-              <path d="M8 11h6" />
-            </svg>
-          </button>
-
-          {/* Theme Toggle */}
-          <button
-            type="button"
-            onClick={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
-            aria-label={isDark ? 'Switch to light reading theme' : 'Switch to dark reading theme'}
-            title={isDark ? 'Light reading mode' : 'Dark reading mode'}
-            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition sm:h-9 sm:w-9 ${
-              isDark
-                ? 'border-[#a5b6e3]/45 bg-[#a5b6e3]/15 text-[#a5b6e3] hover:bg-[#a5b6e3]/25'
-                : 'border-[#b9a585] bg-[#e9dfce] text-[#8a6532] hover:bg-[#dfd1bb]'
-            }`}
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="12" cy="12" r="4" />
-              <path d="M12 2v2" />
-              <path d="M12 20v2" />
-              <path d="m4.93 4.93 1.41 1.41" />
-              <path d="m17.66 17.66 1.41 1.41" />
-              <path d="M2 12h2" />
-              <path d="M20 12h2" />
-              <path d="m6.34 17.66-1.41 1.41" />
-              <path d="m19.07 4.93-1.41 1.41" />
-            </svg>
-          </button>
-
-          {/* Fullscreen Toggle */}
-          <button
-            type="button"
-            onClick={toggleFullscreen}
-            aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
-            title={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
-            className={`hidden h-8 w-8 shrink-0 items-center justify-center rounded-full transition sm:flex sm:h-9 sm:w-9 ${
-              isDark ? 'hover:bg-white/10' : 'hover:bg-black/5'
-            }`}
-          >
-            {isFullscreen ? (
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M8 3v3a2 2 0 0 1-2 2H3" />
-                <path d="M21 8h-3a2 2 0 0 1-2-2V3" />
-                <path d="M3 16h3a2 2 0 0 1 2 2v3" />
-                <path d="M16 21v-3a2 2 0 0 1 2-2h3" />
+          {/* Zoom Cluster */}
+          <div className="flex shrink-0 items-center gap-1.5">
+            <GlassButton
+              size="icon"
+              tone={isDark ? 'dark' : 'light'}
+              onClick={handleZoomOut}
+              disabled={zoom <= MIN_ZOOM}
+              aria-label="Zoom out"
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m21 21-4.3-4.3" />
+                <path d="M8 11h6" />
               </svg>
-            ) : (
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M3 8V5a2 2 0 0 1 2-2h3" />
-                <path d="M16 3h3a2 2 0 0 1 2 2v3" />
-                <path d="M21 16v3a2 2 0 0 1-2 2h-3" />
-                <path d="M8 21H5a2 2 0 0 1-2-2v-3" />
+            </GlassButton>
+
+            <GlassButton
+              size="sm"
+              tone={isDark ? 'dark' : 'light'}
+              onClick={handleZoomReset}
+              title="Reset zoom to 100%"
+              className="px-3 tabular-nums sm:px-3.5"
+            >
+              {Math.round(zoom * 100)}%
+            </GlassButton>
+
+            <GlassButton
+              size="icon"
+              tone={isDark ? 'dark' : 'light'}
+              onClick={handleZoomIn}
+              disabled={zoom >= MAX_ZOOM}
+              aria-label="Zoom in"
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m21 21-4.3-4.3" />
+                <path d="M11 8v6" />
+                <path d="M8 11h6" />
               </svg>
-            )}
-          </button>
+            </GlassButton>
+          </div>
+
+          {/* Theme & Fullscreen Cluster */}
+          <div className="flex shrink-0 items-center gap-1.5">
+            <GlassButton
+              size="icon"
+              tone={isDark ? 'accent-dark' : 'accent-light'}
+              onClick={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+              aria-label={isDark ? 'Switch to white reading theme' : 'Switch to dark reading theme'}
+              title={isDark ? 'White reading mode' : 'Dark reading mode'}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2" />
+                <path d="M12 20v2" />
+                <path d="m4.93 4.93 1.41 1.41" />
+                <path d="m17.66 17.66 1.41 1.41" />
+                <path d="M2 12h2" />
+                <path d="M20 12h2" />
+                <path d="m6.34 17.66-1.41 1.41" />
+                <path d="m19.07 4.93-1.41 1.41" />
+              </svg>
+            </GlassButton>
+
+            <GlassButton
+              size="icon"
+              tone={isDark ? 'dark' : 'light'}
+              onClick={toggleFullscreen}
+              aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+              title={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
+              wrapClassName="hidden sm:inline-flex"
+            >
+              {isFullscreen ? (
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M8 3v3a2 2 0 0 1-2 2H3" />
+                  <path d="M21 8h-3a2 2 0 0 1-2-2V3" />
+                  <path d="M3 16h3a2 2 0 0 1 2 2v3" />
+                  <path d="M16 21v-3a2 2 0 0 1 2-2h3" />
+                </svg>
+              ) : (
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M3 8V5a2 2 0 0 1 2-2h3" />
+                  <path d="M16 3h3a2 2 0 0 1 2 2v3" />
+                  <path d="M21 16v3a2 2 0 0 1-2 2h-3" />
+                  <path d="M8 21H5a2 2 0 0 1-2-2v-3" />
+                </svg>
+              )}
+            </GlassButton>
+          </div>
 
           {/* Divider */}
-          <span className={`mx-0.5 h-5 w-px shrink-0 ${isDark ? 'bg-[#303443]' : 'bg-[#d8d3c8]'}`} />
+          <span className={`mx-0.5 h-5 w-px shrink-0 ${isDark ? 'bg-white/15' : 'bg-black/10'}`} />
 
-          {/* Download Button */}
-          <button
-            type="button"
-            onClick={handleDownload}
-            aria-label="Download magazine"
-            title="Download"
-            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition sm:h-9 sm:w-9 ${
-              isDark
-                ? 'border-[#303443] bg-[#1a2033] text-[#f0f0ec] hover:border-[#a5b6e3]'
-                : 'border-[#d8d3c8] bg-[#ece6da] text-[#25221e] hover:border-[#8a9bc9]'
-            }`}
-          >
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-              <polyline points="7 10 12 15 17 10" />
-              <line x1="12" x2="12" y1="15" y2="3" />
-            </svg>
-          </button>
+          {/* Download & Close Cluster */}
+          <div className="flex shrink-0 items-center gap-1.5">
+            <GlassButton
+              size="icon"
+              tone={isDark ? 'dark' : 'light'}
+              onClick={handleDownload}
+              aria-label="Download magazine"
+              title="Download"
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" x2="12" y1="15" y2="3" />
+              </svg>
+            </GlassButton>
 
-          {/* Close Button */}
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close reader"
-            title="Close"
-            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition sm:h-9 sm:w-9 ${
-              isDark
-                ? 'border-[#a5b6e3]/45 bg-[#243973]/45 text-[#f0f0ec] hover:bg-[#243973]/75'
-                : 'border-[#f09e80] bg-[#f7d8cc] text-[#d94816] hover:bg-[#f2c4b3]'
-            }`}
-          >
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M18 6 6 18" />
-              <path d="m6 6 12 12" />
-            </svg>
-          </button>
+            <GlassButton
+              size="icon"
+              tone={isDark ? 'danger-dark' : 'danger-light'}
+              onClick={onClose}
+              aria-label="Close reader"
+              title="Close"
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M18 6 6 18" />
+                <path d="m6 6 12 12" />
+              </svg>
+            </GlassButton>
+          </div>
         </div>
       </div>
-    </div>
+      </div>
+    </GlyphSwell>
   );
 }
 

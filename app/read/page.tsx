@@ -7,15 +7,15 @@ import { pageList, pdf } from '@/content/content';
 import { getMagazinePdfUrl } from '@/lib/cloudinary';
 
 const LoadingScreen = () => (
-  <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#090a0e] text-[#a5b6e3] select-none">
-    <div className="mb-4 h-11 w-11 animate-spin rounded-full border-2 border-[#303443] border-t-[#a5b6e3]" />
+  <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-white text-[#243973] select-none">
+    <div className="mb-4 h-11 w-11 animate-spin rounded-full border-2 border-[#d8dfee] border-t-[#243973]" />
     <p
-      className="text-2xl tracking-tight text-[#f0f0ec]"
+      className="text-2xl tracking-tight text-[#090a0e]"
       style={{ fontFamily: 'var(--font-display), Georgia, serif' }}
     >
-      Bhor <span className="text-[#a5b6e3]">’26</span>
+      Bhor <span className="text-[#243973]">’26</span>
     </p>
-    <span className="mt-1 text-xs tracking-[0.2em] text-[#aeb3bf] uppercase">
+    <span className="mt-1 text-xs tracking-[0.2em] text-[#555a66] uppercase">
       Opening {pageList.length}-page edition...
     </span>
   </div>
@@ -43,14 +43,14 @@ function ReaderContent() {
       title="Bhor ’26"
       subtitle="A magazine of writing and art"
       pdfUrl={resolvedPdfUrl}
-      initialTheme="dark"
+      initialTheme="light"
     />
   );
 }
 
 export default function ReadPage() {
   return (
-    <main className="h-screen w-full overflow-hidden bg-[#090a0e]">
+    <main className="h-screen w-full overflow-hidden bg-white">
       <Suspense fallback={<LoadingScreen />}>
         <ReaderContent />
       </Suspense>
