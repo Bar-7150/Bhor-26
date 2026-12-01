@@ -1,12 +1,34 @@
 'use client';
 
 import Image from 'next/image';
+import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { loadOpeningAssets, OPENING_ASSETS } from '@/lib/opening-assets';
 import { TextEffect } from './core/text-effect';
 import BhorPreloader from './ui/BhorPreloader';
 import ButterflyStage from './ui/ButterflyStage';
+import CursorImageTrail from './ui/CursorImageTrail';
 import DitheredPixelReveal from './ui/DitheredPixelReveal';
+
+const HERO_TRAIL_IMAGES = [
+  '/assets/bhor-orchid.webp',
+  '/assets/bhor-bloom.webp',
+  '/assets/bhor-gesture.webp',
+  '/assets/bhor-fold.webp',
+  '/assets/bloom-bud.webp',
+  '/assets/bloom-opening.webp',
+  '/assets/bloom-open.webp',
+  '/assets/meadow-bg.webp',
+] as const;
+
+const NAV_LINKS = [
+  { label: 'Read Bhor ’26', href: '/read' },
+  { label: 'Current Issue', href: '#issue' },
+  { label: 'Earlier Editions', href: '/archive' },
+  { label: 'The Walk', href: '/walk' },
+  { label: 'Reading Sample', href: '/issue' },
+  { label: 'Colophon', href: '#colophon' },
+] as const;
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const smoothstep = (edge0: number, edge1: number, x: number) => {
@@ -19,7 +41,8 @@ let hasPlayedPreloaderInDocument = false;
 export function OpeningStage() {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const stageWrapperRef = useRef<HTMLDivElement>(null);
-  const crestRef = useRef<HTMLImageElement>(null);
+  const crestRef = useRef<HTMLDivElement>(null);
+  const trailRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLDivElement>(null);
   const presentsRef = useRef<HTMLDivElement>(null);
   const presentsTopLineRef = useRef<HTMLDivElement>(null);
@@ -40,10 +63,13 @@ export function OpeningStage() {
   const [showPresents, setShowPresents] = useState(false);
   const [showDawn, setShowDawn] = useState(false);
   const [stageVisible, setStageVisible] = useState(true);
+  const [introVisible, setIntroVisible] = useState(true);
+  const [navOpen, setNavOpen] = useState(false);
 
   const showPresentsRef = useRef(false);
   const showDawnRef = useRef(false);
   const stageVisibleRef = useRef(true);
+  const introVisibleRef = useRef(true);
 
   const handleReveal = useCallback(() => setIntroActive(true), []);
   const handlePreloadComplete = useCallback(() => {
@@ -58,6 +84,15 @@ export function OpeningStage() {
   const registerRevealWake = useCallback((fn: (() => void) | null) => {
     revealWakeRef.current = fn;
   }, []);
+
+  useEffect(() => {
+    if (!navOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setNavOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [navOpen]);
 
   useEffect(() => {
     let rafId = 0;
@@ -93,6 +128,16 @@ export function OpeningStage() {
       if (nextStageVisible !== stageVisibleRef.current) {
         stageVisibleRef.current = nextStageVisible;
         setStageVisible(nextStageVisible);
+      }
+
+      const nextIntroVisible = introOpacity > 0.05;
+      if (nextIntroVisible !== introVisibleRef.current) {
+        introVisibleRef.current = nextIntroVisible;
+        setIntroVisible(nextIntroVisible);
+      }
+
+      if (trailRef.current) {
+        trailRef.current.style.opacity = introOpacity.toFixed(3);
       }
 
       if (stageWrapperRef.current) {
@@ -228,43 +273,117 @@ export function OpeningStage() {
           }}
         >
           <div className="relative flex h-screen items-center justify-center px-6 sm:px-12">
-            {/* Top-left KGEC crest with generous corner spacing */}
-            <Image
-              ref={crestRef}
-              src={assets.logo}
-              alt="Kalyani Government Engineering College crest"
-              width={96}
-              height={96}
-              priority
-              className="absolute top-6 left-6 h-14 w-14 object-contain drop-shadow-[0_0_24px_rgba(165,182,227,0.35)] select-none sm:top-9 sm:left-10 sm:h-20 sm:w-20"
-            />
+            {/* Mouse-pointer tracking image trail on the black hero screen */}
+            <div ref={trailRef} className="pointer-events-none absolute inset-0 z-[4]">
+              <CursorImageTrail
+                images={HERO_TRAIL_IMAGES}
+                active={introActive && introVisible && !navOpen}
+              />
+            </div>
 
-            {/* Centered College Name with TextEffect per-char fade animation */}
+            {/* Top-left hamburger navigation + KGEC crest & college name beside it */}
+            <div
+              ref={crestRef}
+              className="absolute top-5 left-5 z-30 flex items-center gap-3 sm:top-8 sm:left-8 sm:gap-4"
+            >
+              <button
+                type="button"
+                aria-label={navOpen ? 'Close navigation menu' : 'Open navigation menu'}
+                aria-expanded={navOpen}
+                onClick={() => setNavOpen((prev) => !prev)}
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.06] text-white backdrop-blur-md transition-colors hover:border-white/30 hover:bg-white/[0.14] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a5b6e3]"
+              >
+                <span className="flex w-4 flex-col gap-[4.5px]" aria-hidden="true">
+                  <span
+                    className={`block h-[1.5px] w-full rounded-full bg-current transition-transform duration-200 ${
+                      navOpen ? 'translate-y-[6px] rotate-45' : ''
+                    }`}
+                  />
+                  <span
+                    className={`block h-[1.5px] w-full rounded-full bg-current transition-opacity duration-200 ${
+                      navOpen ? 'opacity-0' : 'opacity-100'
+                    }`}
+                  />
+                  <span
+                    className={`block h-[1.5px] w-full rounded-full bg-current transition-transform duration-200 ${
+                      navOpen ? '-translate-y-[6px] -rotate-45' : ''
+                    }`}
+                  />
+                </span>
+              </button>
+
+              <div className="flex items-center gap-2.5 select-none sm:gap-3.5">
+                <Image
+                  src={assets.logo}
+                  alt="Kalyani Government Engineering College crest"
+                  width={96}
+                  height={96}
+                  priority
+                  className="h-10 w-10 shrink-0 object-contain drop-shadow-[0_0_20px_rgba(165,182,227,0.35)] sm:h-12 sm:w-12"
+                />
+                {introActive && (
+                  <h2 className="font-sans text-[10px] leading-tight font-semibold tracking-[0.16em] text-white/90 uppercase drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)] sm:text-xs">
+                    <TextEffect as="span" per="char" preset="fade" delay={0.08} className="block">
+                      KALYANI GOVERNMENT
+                    </TextEffect>
+                    <TextEffect as="span" per="char" preset="fade" delay={0.35} className="mt-0.5 block text-white/75">
+                      ENGINEERING COLLEGE
+                    </TextEffect>
+                  </h2>
+                )}
+              </div>
+            </div>
+
+            {/* Centered Editorial Font-Paired Lockup: KGEC Students' Union presents */}
             <div
               ref={titleRef}
-              className="mx-auto flex max-w-4xl flex-col items-center text-center select-none"
+              className="relative z-10 mx-auto flex max-w-4xl flex-col items-center text-center select-none"
             >
               {introActive && (
-                <h2 className="font-sans text-2xl leading-tight font-semibold tracking-[0.12em] uppercase sm:text-4xl md:text-5xl">
-                  <TextEffect
-                    as="span"
-                    per="char"
-                    preset="fade"
-                    delay={0.08}
-                    className="block text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)]"
+                <>
+                  <div className="mb-3 flex items-center gap-3 sm:mb-4 sm:gap-4">
+                    <span
+                      aria-hidden="true"
+                      className="h-px w-8 bg-gradient-to-r from-transparent to-[#a5b6e3]/70 sm:w-12"
+                    />
+                    <TextEffect
+                      as="span"
+                      per="char"
+                      preset="fade"
+                      delay={0.05}
+                      className="font-sans text-[11px] font-semibold tracking-[0.42em] text-[#b9c8ec] uppercase sm:text-xs"
+                    >
+                      KGEC
+                    </TextEffect>
+                    <span
+                      aria-hidden="true"
+                      className="h-px w-8 bg-gradient-to-l from-transparent to-[#a5b6e3]/70 sm:w-12"
+                    />
+                  </div>
+
+                  <h1
+                    className="text-5xl leading-[0.94] font-normal tracking-[-0.025em] text-white drop-shadow-[0_10px_36px_rgba(0,0,0,0.75)] sm:text-7xl md:text-8xl"
+                    style={{ fontFamily: 'var(--font-display), Georgia, serif' }}
                   >
-                    KALYANI GOVERNMENT
-                  </TextEffect>
-                  <TextEffect
-                    as="span"
-                    per="char"
-                    preset="fade"
-                    delay={0.45}
-                    className="mt-1 block font-medium text-white/90 drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)]"
+                    <TextEffect as="span" per="char" preset="fade" delay={0.14}>
+                      Students’ Union
+                    </TextEffect>
+                  </h1>
+
+                  <p
+                    className="mt-2 text-2xl leading-tight font-normal tracking-[0.04em] text-[#d5e0f7] italic drop-shadow-[0_6px_24px_rgba(0,0,0,0.75)] sm:mt-3 sm:text-3xl md:text-4xl"
+                    style={{ fontFamily: 'var(--font-display), Georgia, serif' }}
                   >
-                    ENGINEERING COLLEGE
-                  </TextEffect>
-                </h2>
+                    <TextEffect as="span" per="char" preset="fade" delay={0.42}>
+                      presents
+                    </TextEffect>
+                  </p>
+
+                  <div
+                    aria-hidden="true"
+                    className="mt-5 h-px w-24 bg-gradient-to-r from-transparent via-white/35 to-transparent sm:mt-6 sm:w-32"
+                  />
+                </>
               )}
             </div>
 
@@ -300,6 +419,35 @@ export function OpeningStage() {
           </div>
           </ButterflyStage>}
         </div>
+
+        {/* Hamburger Navigation Drawer */}
+        {navOpen && (
+          <>
+            <div
+              aria-hidden="true"
+              onClick={() => setNavOpen(false)}
+              className="fixed inset-0 z-40 bg-black/45 backdrop-blur-[2px]"
+            />
+            <nav
+              aria-label="Primary navigation"
+              className="fixed top-20 left-5 z-50 w-64 rounded-2xl border border-white/15 bg-[#0b0e17]/90 p-3 text-white shadow-[0_24px_60px_rgba(0,0,0,0.75)] backdrop-blur-xl sm:top-24 sm:left-8"
+            >
+              <ul className="flex flex-col gap-1">
+                {NAV_LINKS.map((item) => (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      onClick={() => setNavOpen(false)}
+                      className="block rounded-xl px-3.5 py-2.5 text-sm font-medium tracking-wide text-white/85 transition-colors hover:bg-white/10 hover:text-white"
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </>
+        )}
 
         {/* Concave black-to-white dawn transition */}
         {showDawn && (
