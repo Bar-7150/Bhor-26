@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import styles from './WalkSequence.module.css';
 
-const INTRO_SRC = '/videos/Timeline%201.mp4';
-const LOOP_SRC = '/videos/Timeline%202.mp4';
+const INTRO_SRC = 'https://res.cloudinary.com/jaboeclf/video/upload/q_auto,f_auto/v1796150305/bhor-26/videos/timeline-1.webm';
+const LOOP_SRC = 'https://res.cloudinary.com/jaboeclf/video/upload/q_auto,f_auto/v1796150562/bhor-26/videos/timeline-2.webm';
 
 /* Source video is 1920×1080; the stage crops it vertically to this band. */
 const VIDEO_W = 1920;
@@ -33,7 +33,7 @@ const PIECES: Piece[] = [
     label: 'Bee',
     zone: { x: 40, y: 400, w: 390, h: 560 },
     patch: { x: 185, y: 395, w: 235, h: 165 },
-    src: '/assets/collage/bee.png',
+    src: '/assets/collage/bee.webp',
     paper: '#cfeacd',
     ink: '#093818',
     tilt: -2,
@@ -43,7 +43,7 @@ const PIECES: Piece[] = [
     label: 'Moth',
     zone: { x: 430, y: 280, w: 360, h: 680 },
     patch: { x: 495, y: 375, w: 235, h: 175 },
-    src: '/assets/collage/moth.png',
+    src: '/assets/collage/moth.webp',
     paper: '#f5e6a6',
     ink: '#5c3700',
     tilt: 3,
@@ -53,7 +53,7 @@ const PIECES: Piece[] = [
     label: 'Fish',
     zone: { x: 790, y: 230, w: 320, h: 730 },
     patch: { x: 805, y: 505, w: 245, h: 455 },
-    src: '/assets/collage/fish-tail.png',
+    src: '/assets/collage/fish-tail.webp',
     paper: '#fbd1b4',
     ink: '#7a0904',
     tilt: -1.5,
@@ -63,7 +63,7 @@ const PIECES: Piece[] = [
     label: 'Owl',
     zone: { x: 1110, y: 120, w: 330, h: 840 },
     patch: { x: 1200, y: 125, w: 185, h: 190 },
-    src: '/assets/collage/owl-head.png',
+    src: '/assets/collage/owl-head.webp',
     paper: '#f4cfdf',
     ink: '#5c0d35',
     tilt: 2,
@@ -73,7 +73,7 @@ const PIECES: Piece[] = [
     label: 'Rooster',
     zone: { x: 1440, y: 60, w: 440, h: 900 },
     patch: { x: 1545, y: 55, w: 205, h: 255 },
-    src: '/assets/collage/rooster-head.png',
+    src: '/assets/collage/rooster-head.webp',
     paper: '#c8ccfa',
     ink: '#0d1cc4',
     tilt: -2.5,
@@ -109,7 +109,12 @@ export default function WalkSequence() {
     const loop = loopRef.current;
     if (!intro || !loop) return;
 
-    loop.load();
+    const handleCanPlay = () => {
+      if (loop.preload !== 'auto') {
+        loop.preload = 'auto';
+        loop.load();
+      }
+    };
 
     const handleEnded = () => {
       loop.currentTime = 0;
@@ -117,9 +122,13 @@ export default function WalkSequence() {
       setPhase('loop');
     };
 
+    intro.addEventListener('canplay', handleCanPlay, { once: true });
     intro.addEventListener('ended', handleEnded);
     void intro.play().catch(() => {});
-    return () => intro.removeEventListener('ended', handleEnded);
+    return () => {
+      intro.removeEventListener('canplay', handleCanPlay);
+      intro.removeEventListener('ended', handleEnded);
+    };
   }, []);
 
   const ready = phase === 'loop';
@@ -135,7 +144,7 @@ export default function WalkSequence() {
             muted
             loop
             playsInline
-            preload="auto"
+            preload="metadata"
             aria-hidden="true"
             style={{ opacity: ready ? 1 : 0 }}
           />

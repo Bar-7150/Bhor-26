@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import DitheredFooter from '@/components/DitheredFooter';
 import IssueArchiveButton from '@/components/IssueArchiveButton';
 import IssueBook3D from '@/components/IssueBook3D';
@@ -20,9 +21,16 @@ export default function Home() {
                 <div className="issue-lead" aria-hidden="true" />
                 <div className="issue-panel">
                   <div className="issue-content content-width">
-                    <p className="issue-bengali" lang="bn">
-                      ভোর<span>২৬</span>
-                    </p>
+                    <div className="issue-bengali">
+                      <Image
+                        src="/assets/bhor-logo-navy.webp"
+                        alt="ভোর ২০২৬ — Bhor 2026"
+                        width={776}
+                        height={428}
+                        sizes="(max-width: 720px) 46vw, 17vw"
+                        className="h-auto w-[min(46vw,13rem)] object-contain select-none min-[721px]:w-[clamp(9.5rem,17vw,16rem)]"
+                      />
+                    </div>
                     <div className="issue-book-slot flex flex-col items-center gap-4">
                       <IssueBook3D />
                       <IssueBookActions />

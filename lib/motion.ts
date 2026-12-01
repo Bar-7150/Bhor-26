@@ -13,6 +13,7 @@ export function initializeMotion() {
   let paused = false;
   let frame = 0;
   let lenisRaf = 0;
+  let lastProgress = '';
 
   const lenis = new Lenis({
     lerp: 0.085,
@@ -24,41 +25,60 @@ export function initializeMotion() {
     frame = 0;
     if (!issueElement) return;
     const still = paused || preference.matches;
-    const height = window.innerHeight || 1;
-    const top = issueElement.getBoundingClientRect().top;
 
     if (still) {
-      issueElement.style.setProperty('--issue-progress', '1');
+      if (lastProgress !== '1') {
+        lastProgress = '1';
+        issueElement.style.setProperty('--issue-progress', '1');
+      }
       return;
     }
+
+    const height = window.innerHeight || 1;
+    const top = issueElement.getBoundingClientRect().top;
 
     // Section 5: once white screen enters (top <= 0.15vh), pan 200vw track horizontally to magazine showcase, then hold centered
     const maxStickyScroll = Math.max(height, issueElement.offsetHeight - height);
     const startTop = height * 0.15;
     const endTop = -(maxStickyScroll * 0.52);
-    const progress = ease(clamp((startTop - top) / Math.max(1, startTop - endTop)));
+    const progress = ease(clamp((startTop - top) / Math.max(1, startTop - endTop))).toFixed(3);
 
-    issueElement.style.setProperty('--issue-progress', progress.toFixed(3));
+    if (progress !== lastProgress) {
+      lastProgress = progress;
+      issueElement.style.setProperty('--issue-progress', progress);
+    }
   }
 
   function schedule() {
     if (!frame) frame = requestAnimationFrame(paint);
   }
 
-  function syncLenisState() {
-    const blocked = paused || preference.matches || document.body.style.overflow === 'hidden';
-    if (blocked) {
-      lenis.stop();
-    } else {
-      lenis.start();
-    }
+  function isBlocked() {
+    return paused || preference.matches || document.body.style.overflow === 'hidden';
   }
 
   function tickLenis(time: number) {
-    syncLenisState();
+    if (isBlocked() || document.hidden) {
+      lenisRaf = 0;
+      return;
+    }
     lenis.raf(time);
-    paint();
     lenisRaf = requestAnimationFrame(tickLenis);
+  }
+
+  function syncLenisState() {
+    if (isBlocked()) {
+      lenis.stop();
+      if (lenisRaf) {
+        cancelAnimationFrame(lenisRaf);
+        lenisRaf = 0;
+      }
+    } else {
+      lenis.start();
+      if (!lenisRaf && !document.hidden) {
+        lenisRaf = requestAnimationFrame(tickLenis);
+      }
+    }
   }
 
   function syncPreference() {
@@ -91,11 +111,15 @@ export function initializeMotion() {
   }, listenerOptions);
   preference.addEventListener('change', syncPreference, listenerOptions);
 
+  const bodyObserver = new MutationObserver(syncLenisState);
+  bodyObserver.observe(document.body, { attributes: true, attributeFilter: ['style'] });
+  document.addEventListener('visibilitychange', syncLenisState, listenerOptions);
+
   syncPreference();
-  lenisRaf = requestAnimationFrame(tickLenis);
 
   return () => {
     listeners.abort();
+    bodyObserver.disconnect();
     cancelAnimationFrame(frame);
     cancelAnimationFrame(lenisRaf);
     lenis.destroy();

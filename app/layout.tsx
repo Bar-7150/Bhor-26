@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     template: '%s | Bhor 2k26',
   },
   icons: {
-    icon: '/assets/kgec-logo.png',
+    icon: '/assets/kgec-logo.webp',
   },
   description:
     "Welcome to Bhor 2k26, the official magazine of Kalyani Government Engineering College! Dive into a vibrant collection of stories, innovations, and creative expressions from the talented students of KGEC. From groundbreaking technical articles and student achievements to artistic showcases and campus life chronicles, Bhor captures the essence of engineering brilliance meets creative passion. Experience the voice of KGEC's diverse community—where every page tells a story of growth, imagination, and excellence.",
