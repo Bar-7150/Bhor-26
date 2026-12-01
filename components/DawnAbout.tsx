@@ -46,13 +46,6 @@ export default function DawnAbout() {
       <div ref={copyRef} className="dawn-about-copy">
         {reducedMotion ? (
           <>
-            <div className="mb-4 flex items-center justify-center gap-3 sm:mb-5 sm:gap-4">
-              <span aria-hidden="true" className="h-px w-8 bg-[#243973]/25 sm:w-12" />
-              <span className="font-sans text-[10px] font-semibold tracking-[0.34em] text-[#243973]/65 uppercase sm:text-[11px]">
-                KGEC Students’ Union · Annual Magazine
-              </span>
-              <span aria-hidden="true" className="h-px w-8 bg-[#243973]/25 sm:w-12" />
-            </div>
             <h2>
               About <em className="italic">Bhor</em>
             </h2>
@@ -64,24 +57,11 @@ export default function DawnAbout() {
           </>
         ) : (
           <>
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.12, ease: EASE_OUT_EXPO }}
-              className="mb-4 flex items-center justify-center gap-3 sm:mb-5 sm:gap-4"
-            >
-              <span aria-hidden="true" className="h-px w-8 bg-[#243973]/25 sm:w-12" />
-              <span className="font-sans text-[10px] font-semibold tracking-[0.34em] text-[#243973]/65 uppercase sm:text-[11px]">
-                KGEC Students’ Union · Annual Magazine
-              </span>
-              <span aria-hidden="true" className="h-px w-8 bg-[#243973]/25 sm:w-12" />
-            </motion.div>
-
             <TextEffect
               as="h2"
               per="char"
               preset="fade-in-blur"
-              delay={0.22}
+              delay={0.12}
               speedReveal={0.9}
               speedSegment={0.65}
             >
@@ -91,7 +71,7 @@ export default function DawnAbout() {
             <motion.p
               initial={{ opacity: 0, y: 14, filter: 'blur(6px)' }}
               animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-              transition={{ duration: 0.75, delay: 0.48, ease: EASE_OUT_EXPO }}
+              transition={{ duration: 0.75, delay: 0.38, ease: EASE_OUT_EXPO }}
             >
               Bhor is the annual magazine of Kalyani Government Engineering College, published by the
               KGEC Students’ Union. It brings together student writing, visual art, and stories from campus.
@@ -101,7 +81,7 @@ export default function DawnAbout() {
               aria-hidden="true"
               initial={{ opacity: 0, scaleX: 0 }}
               animate={{ opacity: 1, scaleX: 1 }}
-              transition={{ duration: 0.6, delay: 0.72, ease: EASE_OUT_EXPO }}
+              transition={{ duration: 0.6, delay: 0.62, ease: EASE_OUT_EXPO }}
               className="mx-auto mt-6 h-px w-16 origin-center bg-[#243973]/20 sm:mt-7 sm:w-20"
             />
           </>

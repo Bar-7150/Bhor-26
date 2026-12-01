@@ -84,10 +84,15 @@ export default function DitheredFooter() {
     let rafId = 0;
     let inView = false;
     let lastDraw = 0;
+    let fontFamily = 'Georgia, serif';
     const buckets: number[][] = Array.from({ length: PALETTE_STEPS }, () => []);
 
-    const logoImg = new window.Image();
-    logoImg.decoding = 'async';
+    const resolveDisplayFont = () => {
+      const sample = document.querySelector<HTMLElement>('#colophon .footer-brand-title');
+      if (sample) {
+        fontFamily = getComputedStyle(sample).fontFamily || 'Georgia, serif';
+      }
+    };
 
     const rebuildMask = () => {
       if (!maskCtx || width === 0 || height === 0) return;
@@ -95,24 +100,24 @@ export default function DitheredFooter() {
       maskCanvas.height = Math.max(1, Math.floor(height));
       maskCtx.clearRect(0, 0, maskCanvas.width, maskCanvas.height);
 
-      if (!logoImg.complete || logoImg.naturalWidth === 0 || logoImg.naturalHeight === 0) {
-        return;
+      // Fit massive display wordmark "Bhor ’26" flush near bottom edge
+      const text = 'Bhor ’26';
+      let fontSize = Math.min(height * 0.94, width * 0.24);
+      maskCtx.font = `400 ${fontSize}px ${fontFamily}`;
+      const measured = maskCtx.measureText(text).width;
+      const maxTextWidth = width * 0.88;
+      if (measured > maxTextWidth && measured > 0) {
+        fontSize *= maxTextWidth / measured;
       }
 
-      // Fit the original Bhor 2026 logo silhouette near the bottom of the dithered band
-      const aspect = logoImg.naturalWidth / logoImg.naturalHeight;
-      const maxWidth = width * 0.78;
-      const maxHeight = height * 0.82;
-      let drawWidth = maxHeight * aspect;
-      let drawHeight = maxHeight;
-      if (drawWidth > maxWidth) {
-        drawWidth = maxWidth;
-        drawHeight = drawWidth / aspect;
-      }
+      maskCtx.font = `400 ${fontSize}px ${fontFamily}`;
+      maskCtx.fillStyle = '#000000';
+      maskCtx.textBaseline = 'alphabetic';
+      maskCtx.textAlign = 'center';
 
-      const x = (width - drawWidth) * 0.5;
-      const y = height - drawHeight - Math.max(4, height * 0.03);
-      maskCtx.drawImage(logoImg, x, y, drawWidth, drawHeight);
+      const x = width * 0.5;
+      const y = height + fontSize * 0.03;
+      maskCtx.fillText(text, x, y);
     };
 
     const resize = () => {
@@ -124,6 +129,7 @@ export default function DitheredFooter() {
       canvas.height = Math.floor(height * dpr);
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
+      resolveDisplayFont();
       rebuildMask();
       draw(performance.now());
     };
@@ -252,20 +258,15 @@ export default function DitheredFooter() {
     ro.observe(band);
     resize();
 
-    logoImg.onload = () => {
+    document.fonts?.ready.then(() => {
+      resolveDisplayFont();
       rebuildMask();
       draw(performance.now());
-    };
-    logoImg.src = FOOTER_LOGO_SRC;
-    if (logoImg.complete && logoImg.naturalWidth > 0) {
-      rebuildMask();
-      draw(performance.now());
-    }
+    });
 
     return () => {
       observer.disconnect();
       ro.disconnect();
-      logoImg.onload = null;
       reducedQuery.removeEventListener('change', handlePreferenceChange);
       if (rafId) cancelAnimationFrame(rafId);
     };
@@ -276,10 +277,10 @@ export default function DitheredFooter() {
       {/* Smooth twilight gradient bridge from white #issue section into obsidian footer */}
       <div
         aria-hidden="true"
-        className="h-20 w-full sm:h-28"
+        className="-mt-px h-28 w-full sm:h-40"
         style={{
           background:
-            'linear-gradient(180deg, #ffffff 0%, #dce6f7 26%, #415896 58%, #131a2c 82%, #090a0e 100%)',
+            'linear-gradient(180deg, #ffffff 0%, #ffffff 14%, #eef3fc 32%, #8aa1d4 54%, #2d4075 76%, #090a0e 100%)',
         }}
       />
       <div className="content-width pt-12 pb-10 sm:pt-16 sm:pb-14">
@@ -302,7 +303,7 @@ export default function DitheredFooter() {
                 />
               </a>
               <p className="mt-4 max-w-[34ch] text-sm leading-relaxed text-[#aeb3bf]">
-                A magazine of writing, visual art, and nocturnal stories from Kalyani Government Engineering College.
+                A magazine of writing, visual art, and creativity from Kalyani Government Engineering College.
               </p>
             </div>
           </div>
