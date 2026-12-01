@@ -4,6 +4,9 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import ParticleText from './ParticleText';
 
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
+const COLLECT_DURATION_MS = 13800;
+const HOLD_BEFORE_FADE_MS = 200;
+const CROSS_DISSOLVE_MS = 1000;
 
 function subscribeToReducedMotion(onChange: () => void) {
   const preference = window.matchMedia(REDUCED_MOTION_QUERY);
@@ -29,13 +32,21 @@ export function BhorPreloader({
 }: BhorPreloaderProps) {
   const [rawProgress, setRawProgress] = useState(0);
   const [isExiting, setIsExiting] = useState(false);
-  const currentProgress = useRef(0);
+
+  const readyRef = useRef(ready);
+  readyRef.current = ready;
+  const assetProgressRef = useRef(assetProgress);
+  assetProgressRef.current = assetProgress;
+  const onRevealRef = useRef(onReveal);
+  onRevealRef.current = onReveal;
+  const onCompleteRef = useRef(onComplete);
+  onCompleteRef.current = onComplete;
+
   const reducedMotion = useSyncExternalStore(
     subscribeToReducedMotion,
     prefersReducedMotion,
     deferParticlesUntilHydration,
   );
-  const target = ready ? 1 : assetProgress * 0.55;
 
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
@@ -48,51 +59,68 @@ export function BhorPreloader({
   }, []);
 
   useEffect(() => {
-    const from = currentProgress.current;
-    if (reducedMotion && ready) {
-      onReveal();
-      onComplete();
-      return;
+    if (!reducedMotion) return;
+    if (ready) {
+      onRevealRef.current();
+      onCompleteRef.current();
     }
-    if (reducedMotion || from === target) return;
+  }, [reducedMotion, ready]);
+
+  useEffect(() => {
+    if (reducedMotion) return;
 
     let rafId = 0;
     let holdTimer: number | undefined;
     let exitTimer: number | undefined;
+    let finished = false;
     const start = performance.now();
-    const duration = ready ? 550 : 300;
 
     const step = (now: number) => {
-      const t = Math.min(1, (now - start) / duration);
-      currentProgress.current = from + (target - from) * (1 - (1 - t) ** 2);
-      setRawProgress(currentProgress.current);
+      if (finished) return;
 
-      if (t < 1) {
+      const timeRatio = Math.min(1, (now - start) / COLLECT_DURATION_MS);
+      // Gentle ease-in-out so particles slowly gather and settle cleanly
+      const easedTime =
+        timeRatio < 0.5
+          ? 2 * timeRatio * timeRatio
+          : 1 - Math.pow(-2 * timeRatio + 2, 2) / 2;
+
+      // Cap at 0.94 until assets are ready, then allow full 1.0 collection
+      const maxAllowed = readyRef.current ? 1 : Math.min(0.94, 0.4 + assetProgressRef.current * 0.54);
+      const nextProgress = Math.min(easedTime, maxAllowed);
+      setRawProgress(nextProgress);
+
+      if (timeRatio < 1 || !readyRef.current || nextProgress < 0.999) {
         rafId = requestAnimationFrame(step);
-      } else if (ready) {
+      } else {
+        finished = true;
+        setRawProgress(1);
         holdTimer = window.setTimeout(() => {
-          onReveal();
+          onRevealRef.current();
           setIsExiting(true);
-          exitTimer = window.setTimeout(onComplete, 500);
-        }, 150);
+          exitTimer = window.setTimeout(() => {
+            onCompleteRef.current();
+          }, CROSS_DISSOLVE_MS);
+        }, HOLD_BEFORE_FADE_MS);
       }
     };
 
     rafId = requestAnimationFrame(step);
 
     return () => {
+      finished = true;
       cancelAnimationFrame(rafId);
       if (holdTimer) clearTimeout(holdTimer);
       if (exitTimer) clearTimeout(exitTimer);
     };
-  }, [target, ready, reducedMotion, onReveal, onComplete]);
+  }, [reducedMotion]);
 
   return (
     <div
       role="status"
       aria-live="polite"
       aria-label="Loading Bhor 26"
-      className={`fixed inset-0 z-50 bg-[#05060a] transition-opacity duration-500 ease-in-out ${
+      className={`fixed inset-0 z-50 bg-[#05060a] transition-opacity duration-[1000ms] ease-in-out ${
         isExiting ? 'pointer-events-none opacity-0' : 'opacity-100'
       }`}
     >
@@ -113,12 +141,13 @@ export function BhorPreloader({
             fontWeight={700}
             colors={['#ffffff', '#fafafa', '#e4e4e7', '#f4f4f5']}
             particleSize={1.85}
-            particleGap={2}
+            particleGap={3}
             mouseControls={{ enabled: false }}
-            friction={0.87}
-            ease={0.034}
+            friction={0.86}
+            ease={0.028}
             autoFit
-            scatterOut={isExiting}
+            scatterOut={false}
+            ambientDust={false}
           />
         </div>
       )}

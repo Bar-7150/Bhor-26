@@ -37,6 +37,8 @@ export interface ParticleTextProps {
   autoFit?: boolean;
   /** Trigger outward particle dispersion (used during preloader exit) */
   scatterOut?: boolean;
+  /** Render ambient drifting/twinkling background dust (default true) */
+  ambientDust?: boolean;
   /** Optional className */
   className?: string;
   /** Optional inline styles */
@@ -92,6 +94,7 @@ export function ParticleText({
   ease = 0.034,
   autoFit = true,
   scatterOut = false,
+  ambientDust = true,
   className = '',
   style,
 }: ParticleTextProps) {
@@ -99,6 +102,8 @@ export function ParticleText({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const scatterRef = useRef(scatterOut);
   scatterRef.current = scatterOut;
+  const ambientDustRef = useRef(ambientDust);
+  ambientDustRef.current = ambientDust;
 
   const progressRef = useRef(clamp01(progress));
   progressRef.current = clamp01(progress);
@@ -212,7 +217,7 @@ export function ParticleText({
             }
 
             const normX = (x - minX) / spanX;
-            const delay = clamp01(normX * 0.28 + Math.random() * 0.24);
+            const delay = clamp01(normX * 0.32 + Math.random() * 0.42);
             const outAngle = Math.atan2(y - cy, x - cx) + (Math.random() - 0.5) * 0.55;
             const outSpeed = 1.4 + Math.random() * 5.2;
 
@@ -228,7 +233,7 @@ export function ParticleText({
               size: baseSize * (0.7 + Math.random() * 0.55),
               color: palette[Math.floor(Math.random() * palette.length)],
               maxAlpha: alphaByte / 255,
-              alpha: 0.25 + Math.random() * 0.35,
+              alpha: 0,
               delay,
               swirlSign: Math.random() < 0.5 ? -1 : 1,
               swirlAmp: 18 + Math.random() * 68,
@@ -316,18 +321,20 @@ export function ParticleText({
       const isScattering = scatterRef.current;
       const prog = progressRef.current;
 
-      // 1. Render subtle ambient background dust
-      for (let i = 0; i < dustParticles.length; i += 1) {
-        const d = dustParticles[i];
-        d.x = (d.x + d.vx + width) % width;
-        d.y = (d.y + d.vy + height) % height;
-        const fade = isScattering ? Math.max(0, 1 - prog * 0.2) * 0.35 : 1;
-        const twinkle = 0.65 + 0.35 * Math.sin(elapsedSec * 1.4 + d.phase);
-        ctx.globalAlpha = d.alpha * twinkle * fade;
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.arc(d.x, d.y, d.size, 0, Math.PI * 2);
-        ctx.fill();
+      // 1. Render subtle ambient background dust (when enabled)
+      if (ambientDustRef.current) {
+        for (let i = 0; i < dustParticles.length; i += 1) {
+          const d = dustParticles[i];
+          d.x = (d.x + d.vx + width) % width;
+          d.y = (d.y + d.vy + height) % height;
+          const fade = isScattering ? Math.max(0, 1 - prog * 0.2) * 0.35 : 1;
+          const twinkle = 0.65 + 0.35 * Math.sin(elapsedSec * 1.4 + d.phase);
+          ctx.globalAlpha = d.alpha * twinkle * fade;
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(d.x, d.y, d.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
 
       // 2. Render full-screen converging Bengali wordmark particles
@@ -379,8 +386,9 @@ export function ParticleText({
           p.x += p.vx;
           p.y += p.vy;
 
-          const targetAlpha = 0.2 + (p.maxAlpha - 0.2) * easedT;
-          p.alpha += (targetAlpha - p.alpha) * 0.12;
+          const appearT = clamp01(localT / 0.22);
+          const targetAlpha = localT <= 0.001 ? 0 : p.maxAlpha * appearT * (0.35 + 0.65 * easedT);
+          p.alpha += (targetAlpha - p.alpha) * 0.1;
         }
 
         if (p.alpha <= 0.01) continue;
