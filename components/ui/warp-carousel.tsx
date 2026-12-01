@@ -1154,7 +1154,7 @@ export function WarpCarousel({
       resize();
       const w = canvas.width;
       const h = canvas.height;
-      const unit = Math.min(w / 720, h / 576);
+      const unit = w < h ? Math.min(w / 400, h / 520) : Math.min(w / 720, h / 576);
       const baseSlot = Math.floor(p);
 
       const slots: { pose: Pose; layer: number }[] = [];

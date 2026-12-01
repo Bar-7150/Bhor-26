@@ -48,7 +48,7 @@ export function ArchiveCarousel({ editions }: ArchiveCarouselProps) {
       <Link
         href={activeEdition.href}
         aria-label={`Open ${activeEdition.year} ${activeEdition.title}`}
-        className="absolute top-[16%] left-1/2 z-10 h-[62%] w-[46%] -translate-x-1/2 rounded-2xl sm:w-[24%]"
+        className="absolute top-[16%] left-1/2 z-10 h-[62%] w-[64%] -translate-x-1/2 rounded-2xl sm:w-[24%]"
       />
 
       {/* Top-Left Enlarged Back-to-Home Liquid Glass Arrow */}

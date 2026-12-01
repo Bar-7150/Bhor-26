@@ -23,7 +23,7 @@ export default function Home() {
                     <p className="issue-bengali" lang="bn">
                       ভোর<span>২৬</span>
                     </p>
-                    <div className="issue-book-slot flex flex-col items-center gap-4">
+                    <div className="issue-book-slot flex flex-col items-center gap-6 md:gap-7">
                       <IssueBook3D />
                       <IssueBookActions />
                     </div>
