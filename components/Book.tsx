@@ -938,12 +938,6 @@ export function Book({
               sizes="120px"
               className="h-7 w-auto object-contain select-none sm:h-9"
             />
-            <span
-              className={`hidden text-xs tracking-wide sm:inline ${isDark ? 'text-[#aeb3bf]' : 'text-[#555a66]'
-                }`}
-            >
-              {subtitle}
-            </span>
           </div>
         </header>
 
