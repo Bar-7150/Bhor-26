@@ -2,7 +2,9 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef } from 'react';
+
+const FOOTER_LOGO_SRC = '/assets/bhor-logo-white.webp';
 
 const PALETTE_STEPS = 16;
 const DOT_PALETTE = Array.from({ length: PALETTE_STEPS }, (_, idx) => {
@@ -27,8 +29,8 @@ const BAYER_8X8 = [
 const SOCIAL_LINKS = [
   {
     name: 'Instagram',
-    handle: '@bhor.kgec',
-    href: '#social-instagram',
+    handle: '@espektro_kgec',
+    href: 'https://www.instagram.com/espektro_kgec',
     icon: (
       <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
         <rect x="3" y="3" width="18" height="18" rx="5" />
@@ -39,8 +41,8 @@ const SOCIAL_LINKS = [
   },
   {
     name: 'Facebook',
-    handle: 'KGEC Students’ Union',
-    href: '#social-facebook',
+    handle: 'Espektro KGEC',
+    href: 'https://www.facebook.com/share/1CF6HSrUJa/',
     icon: (
       <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
         <path d="M14.5 21v-8h2.7l.5-3.2h-3.2V7.8c0-.9.3-1.6 1.7-1.6h1.6V3.3c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1v2.5H8.8V13h2.6v8h3.1Z" />
@@ -49,23 +51,12 @@ const SOCIAL_LINKS = [
   },
   {
     name: 'YouTube',
-    handle: 'Bhor Sessions',
-    href: '#social-youtube',
+    handle: '@EspektroKGEC',
+    href: 'https://www.youtube.com/@EspektroKGEC',
     icon: (
       <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
         <rect x="2.5" y="5.5" width="19" height="13" rx="4" />
         <path d="m10 9.5 5 2.5-5 2.5v-5Z" fill="currentColor" stroke="none" />
-      </svg>
-    ),
-  },
-  {
-    name: 'Email',
-    handle: 'bhor@kgec.edu.in',
-    href: 'mailto:bhor@kgec.edu.in',
-    icon: (
-      <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-        <rect x="3" y="5" width="18" height="14" rx="2.5" />
-        <path d="m4 7 8 6 8-6" />
       </svg>
     ),
   },
@@ -75,9 +66,6 @@ export default function DitheredFooter() {
   const bandRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const pointerRef = useRef<{ x: number; y: number; active: boolean }>({ x: 0.5, y: 0.7, active: false });
-  const [email, setEmail] = useState('');
-  const [statusMessage, setStatusMessage] = useState<string | null>(null);
-  const [placeholderNotice, setPlaceholderNotice] = useState<string | null>(null);
 
   useEffect(() => {
     const band = bandRef.current;
@@ -96,15 +84,10 @@ export default function DitheredFooter() {
     let rafId = 0;
     let inView = false;
     let lastDraw = 0;
-    let fontFamily = 'Georgia, serif';
     const buckets: number[][] = Array.from({ length: PALETTE_STEPS }, () => []);
 
-    const resolveDisplayFont = () => {
-      const sample = document.querySelector<HTMLElement>('#colophon .footer-brand-title');
-      if (sample) {
-        fontFamily = getComputedStyle(sample).fontFamily || 'Georgia, serif';
-      }
-    };
+    const logoImg = new window.Image();
+    logoImg.decoding = 'async';
 
     const rebuildMask = () => {
       if (!maskCtx || width === 0 || height === 0) return;
@@ -112,24 +95,24 @@ export default function DitheredFooter() {
       maskCanvas.height = Math.max(1, Math.floor(height));
       maskCtx.clearRect(0, 0, maskCanvas.width, maskCanvas.height);
 
-      // Fit massive display wordmark "Bhor ’26" flush near bottom edge
-      const text = 'Bhor ’26';
-      let fontSize = Math.min(height * 0.94, width * 0.24);
-      maskCtx.font = `400 ${fontSize}px ${fontFamily}`;
-      const measured = maskCtx.measureText(text).width;
-      const maxTextWidth = width * 0.88;
-      if (measured > maxTextWidth && measured > 0) {
-        fontSize *= maxTextWidth / measured;
+      if (!logoImg.complete || logoImg.naturalWidth === 0 || logoImg.naturalHeight === 0) {
+        return;
       }
 
-      maskCtx.font = `400 ${fontSize}px ${fontFamily}`;
-      maskCtx.fillStyle = '#000000';
-      maskCtx.textBaseline = 'alphabetic';
-      maskCtx.textAlign = 'center';
+      // Fit the original Bhor 2026 logo silhouette near the bottom of the dithered band
+      const aspect = logoImg.naturalWidth / logoImg.naturalHeight;
+      const maxWidth = width * 0.78;
+      const maxHeight = height * 0.82;
+      let drawWidth = maxHeight * aspect;
+      let drawHeight = maxHeight;
+      if (drawWidth > maxWidth) {
+        drawWidth = maxWidth;
+        drawHeight = drawWidth / aspect;
+      }
 
-      const x = width * 0.5;
-      const y = height + fontSize * 0.03;
-      maskCtx.fillText(text, x, y);
+      const x = (width - drawWidth) * 0.5;
+      const y = height - drawHeight - Math.max(4, height * 0.03);
+      maskCtx.drawImage(logoImg, x, y, drawWidth, drawHeight);
     };
 
     const resize = () => {
@@ -141,7 +124,6 @@ export default function DitheredFooter() {
       canvas.height = Math.floor(height * dpr);
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
-      resolveDisplayFont();
       rebuildMask();
       draw(performance.now());
     };
@@ -260,15 +242,6 @@ export default function DitheredFooter() {
     );
     observer.observe(band);
 
-    const motionBtn = document.querySelector<HTMLButtonElement>('#motion-toggle');
-    const handleMotionClick = () => {
-      requestAnimationFrame(() => {
-        draw(performance.now());
-        startLoop();
-      });
-    };
-    motionBtn?.addEventListener('click', handleMotionClick);
-
     const handlePreferenceChange = () => {
       draw(performance.now());
       startLoop();
@@ -279,31 +252,24 @@ export default function DitheredFooter() {
     ro.observe(band);
     resize();
 
-    void document.fonts?.ready.then(() => {
-      resolveDisplayFont();
+    logoImg.onload = () => {
       rebuildMask();
       draw(performance.now());
-    });
+    };
+    logoImg.src = FOOTER_LOGO_SRC;
+    if (logoImg.complete && logoImg.naturalWidth > 0) {
+      rebuildMask();
+      draw(performance.now());
+    }
 
     return () => {
       observer.disconnect();
       ro.disconnect();
-      motionBtn?.removeEventListener('click', handleMotionClick);
+      logoImg.onload = null;
       reducedQuery.removeEventListener('change', handlePreferenceChange);
       if (rafId) cancelAnimationFrame(rafId);
     };
   }, []);
-
-  const handleSubscribe = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const trimmed = email.trim();
-    if (!trimmed) {
-      setStatusMessage('Please enter an email address first.');
-      return;
-    }
-    setStatusMessage(`Updates noted for ${trimmed} (placeholder).`);
-    setEmail('');
-  };
 
   return (
     <footer id="colophon" className="footer-dither">
@@ -318,8 +284,8 @@ export default function DitheredFooter() {
       />
       <div className="content-width pt-12 pb-10 sm:pt-16 sm:pb-14">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-8">
-          {/* Left column: Brand + Newsletter */}
-          <div className="flex flex-col justify-between gap-8 lg:col-span-5">
+          {/* Left column: Brand */}
+          <div className="flex flex-col gap-8 lg:col-span-5">
             <div>
               <a
                 className="footer-brand-title inline-block no-underline"
@@ -339,45 +305,9 @@ export default function DitheredFooter() {
                 A magazine of writing, visual art, and nocturnal stories from Kalyani Government Engineering College.
               </p>
             </div>
-
-            <div>
-              <p className="text-sm font-medium text-[#f0f0ec]">
-                Get issue updates by email
-              </p>
-              <form
-                onSubmit={handleSubscribe}
-                className="mt-3 flex max-w-sm flex-wrap items-center gap-2.5 sm:flex-nowrap"
-              >
-                <label htmlFor="footer-email" className="sr-only">
-                  Email address
-                </label>
-                <input
-                  id="footer-email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => {
-                    setEmail(e.target.value);
-                    if (statusMessage) setStatusMessage(null);
-                  }}
-                  placeholder="you@example.com"
-                  className="h-10 min-w-0 flex-1 rounded-lg border border-[#303443] bg-[#0d1018] px-3.5 text-sm text-[#f0f0ec] placeholder:text-[#6e7587] focus:border-[#a5b6e3] focus:outline-none"
-                />
-                <button
-                  type="submit"
-                  className="h-10 shrink-0 cursor-pointer rounded-lg bg-[#f0f0ec] px-4 text-sm font-medium text-[#090a0e] transition hover:bg-[#bed0f2]"
-                >
-                  Subscribe
-                </button>
-              </form>
-              {statusMessage && (
-                <p className="mt-2 text-xs text-[#a5b6e3]" role="status">
-                  {statusMessage}
-                </p>
-              )}
-            </div>
           </div>
 
-          {/* Right columns: Navigation + Campus + Socials placeholder */}
+          {/* Right columns: Navigation + Campus + Socials */}
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-7">
             <nav aria-label="Magazine links">
               <h3 className="text-sm font-medium text-[#f0f0ec]">Magazine</h3>
@@ -395,11 +325,6 @@ export default function DitheredFooter() {
                 <li>
                   <Link href="/archive" className="transition hover:text-[#f0f0ec]">
                     Earlier editions
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/issue" className="transition hover:text-[#f0f0ec]">
-                    Reading sample
                   </Link>
                 </li>
               </ul>
@@ -423,61 +348,32 @@ export default function DitheredFooter() {
                     Back to top ↑
                   </a>
                 </li>
-                <li>
-                  <button
-                    type="button"
-                    id="motion-toggle"
-                    hidden
-                    className="footer-motion-btn text-left text-sm text-[#aeb3bf] transition hover:text-[#f0f0ec]"
-                  >
-                    Pause motion
-                  </button>
-                </li>
               </ul>
             </nav>
 
             <nav aria-label="Social links" className="col-span-2 sm:col-span-1">
-              <div className="flex items-center gap-2">
-                <h3 className="text-sm font-medium text-[#f0f0ec]">Socials</h3>
-                <span className="rounded-full border border-[#303443] px-2 py-0.5 text-[10px] tracking-wider text-[#8e97ad] uppercase">
-                  Placeholder
-                </span>
-              </div>
+              <h3 className="text-sm font-medium text-[#f0f0ec]">Socials</h3>
               <ul className="mt-4 space-y-3 text-sm text-[#aeb3bf]">
-                {SOCIAL_LINKS.map((item) => {
-                  const isExternal = item.href.startsWith('mailto:');
-                  return (
-                    <li key={item.name}>
-                      <a
-                        href={item.href}
-                        onClick={
-                          isExternal
-                            ? undefined
-                            : (event) => {
-                                event.preventDefault();
-                                setPlaceholderNotice(`${item.name} (${item.handle}) link placeholder — update URL before launch.`);
-                              }
-                        }
-                        title={`${item.name} · ${item.handle}`}
-                        className="group inline-flex items-center gap-2.5 text-[#aeb3bf] no-underline transition hover:text-[#bed0f2]"
-                      >
-                        <span className="text-[#7c87a3] transition group-hover:text-[#bed0f2]">
-                          {item.icon}
-                        </span>
-                        <span>{item.name}</span>
-                        <span className="text-xs text-[#5d667c] transition group-hover:text-[#a5b6e3]">
-                          ↗
-                        </span>
-                      </a>
-                    </li>
-                  );
-                })}
+                {SOCIAL_LINKS.map((item) => (
+                  <li key={item.name}>
+                    <a
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title={`${item.name} · ${item.handle}`}
+                      className="group inline-flex items-center gap-2.5 text-[#aeb3bf] no-underline transition hover:text-[#bed0f2]"
+                    >
+                      <span className="text-[#7c87a3] transition group-hover:text-[#bed0f2]">
+                        {item.icon}
+                      </span>
+                      <span>{item.name}</span>
+                      <span className="text-xs text-[#5d667c] transition group-hover:text-[#a5b6e3]">
+                        ↗
+                      </span>
+                    </a>
+                  </li>
+                ))}
               </ul>
-              {placeholderNotice && (
-                <p className="mt-3 text-xs leading-snug text-[#a5b6e3]" role="status">
-                  {placeholderNotice}
-                </p>
-              )}
             </nav>
           </div>
         </div>

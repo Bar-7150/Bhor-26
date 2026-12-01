@@ -4,6 +4,10 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import ParticleText from './ParticleText';
 
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
+const COLLECT_DURATION_MS = 3800;
+const HOLD_BEFORE_BURST_MS = 850;
+const BURST_LEAD_MS = 280;
+const CROSS_DISSOLVE_MS = 950;
 
 function subscribeToReducedMotion(onChange: () => void) {
   const preference = window.matchMedia(REDUCED_MOTION_QUERY);
@@ -30,10 +34,14 @@ export function BhorPreloader({
   const [rawProgress, setRawProgress] = useState(0);
   const [isBursting, setIsBursting] = useState(false);
   const [isExiting, setIsExiting] = useState(false);
-  const currentProgress = useRef(0);
+
+  const readyRef = useRef(ready);
+  readyRef.current = ready;
+  const assetProgressRef = useRef(assetProgress);
+  assetProgressRef.current = assetProgress;
   const onRevealRef = useRef(onReveal);
-  const onCompleteRef = useRef(onComplete);
   onRevealRef.current = onReveal;
+  const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
 
   const reducedMotion = useSyncExternalStore(
@@ -41,7 +49,6 @@ export function BhorPreloader({
     prefersReducedMotion,
     deferParticlesUntilHydration,
   );
-  const target = ready ? 1 : assetProgress * 0.55;
 
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
@@ -54,79 +61,73 @@ export function BhorPreloader({
   }, []);
 
   useEffect(() => {
-    const from = currentProgress.current;
-    if (reducedMotion && ready) {
+    if (!reducedMotion) return;
+    if (ready) {
       onRevealRef.current();
       onCompleteRef.current();
-      return;
     }
+  }, [reducedMotion, ready]);
+
+  useEffect(() => {
     if (reducedMotion) return;
 
     let rafId = 0;
     let holdTimer: number | undefined;
     let burstTimer: number | undefined;
     let exitTimer: number | undefined;
-
-    const triggerHoldAndBurst = () => {
-      // Hold once all particles settle into the logo, then burst outward and reveal stage
-      holdTimer = window.setTimeout(() => {
-        setIsBursting(true);
-        burstTimer = window.setTimeout(() => {
-          onRevealRef.current();
-          setIsExiting(true);
-          exitTimer = window.setTimeout(() => onCompleteRef.current(), 900);
-        }, 280);
-      }, 900);
-    };
-
-    if (from === target) {
-      if (ready) triggerHoldAndBurst();
-      return () => {
-        if (holdTimer) clearTimeout(holdTimer);
-        if (burstTimer) clearTimeout(burstTimer);
-        if (exitTimer) clearTimeout(exitTimer);
-      };
-    }
-
+    let finished = false;
     const start = performance.now();
-    // Converge gradually so particles noticeably glide into the logo shape
-    const duration = ready ? Math.max(2000, Math.round((1 - from) * 3200)) : 450;
 
     const step = (now: number) => {
-      const t = Math.min(1, (now - start) / duration);
-      // Smooth ease-in-out when converging to 1, ease-out during incremental asset progress
-      const eased = ready
-        ? t < 0.5
-          ? 2 * t * t
-          : 1 - Math.pow(-2 * t + 2, 2) / 2
-        : 1 - (1 - t) ** 2;
+      if (finished) return;
 
-      currentProgress.current = from + (target - from) * eased;
-      setRawProgress(currentProgress.current);
+      const timeRatio = Math.min(1, (now - start) / COLLECT_DURATION_MS);
+      // Gentle ease-in-out so particles slowly gather and settle cleanly into the logo
+      const easedTime =
+        timeRatio < 0.5
+          ? 2 * timeRatio * timeRatio
+          : 1 - Math.pow(-2 * timeRatio + 2, 2) / 2;
 
-      if (t < 1) {
+      // Cap at 0.94 until assets are ready, then allow full 1.0 collection
+      const maxAllowed = readyRef.current ? 1 : Math.min(0.94, 0.4 + assetProgressRef.current * 0.54);
+      const nextProgress = Math.min(easedTime, maxAllowed);
+      setRawProgress(nextProgress);
+
+      if (timeRatio < 1 || !readyRef.current || nextProgress < 0.999) {
         rafId = requestAnimationFrame(step);
-      } else if (ready) {
-        triggerHoldAndBurst();
+      } else {
+        finished = true;
+        setRawProgress(1);
+        holdTimer = window.setTimeout(() => {
+          setIsBursting(true);
+          burstTimer = window.setTimeout(() => {
+            onRevealRef.current();
+            setIsExiting(true);
+            exitTimer = window.setTimeout(() => {
+              onCompleteRef.current();
+            }, CROSS_DISSOLVE_MS);
+          }, BURST_LEAD_MS);
+        }, HOLD_BEFORE_BURST_MS);
       }
     };
 
     rafId = requestAnimationFrame(step);
 
     return () => {
+      finished = true;
       cancelAnimationFrame(rafId);
       if (holdTimer) clearTimeout(holdTimer);
       if (burstTimer) clearTimeout(burstTimer);
       if (exitTimer) clearTimeout(exitTimer);
     };
-  }, [target, ready, reducedMotion]);
+  }, [reducedMotion]);
 
   return (
     <div
       role="status"
       aria-live="polite"
       aria-label="Loading Bhor 26"
-      className={`fixed inset-0 z-50 bg-[#05060a] transition-opacity duration-[900ms] ease-out ${
+      className={`fixed inset-0 z-50 bg-[#05060a] transition-opacity duration-[950ms] ease-out ${
         isExiting ? 'pointer-events-none opacity-0' : 'opacity-100'
       }`}
     >
@@ -154,6 +155,7 @@ export function BhorPreloader({
             ease={0.025}
             autoFit
             scatterOut={isBursting || isExiting}
+            ambientDust={false}
           />
         </div>
       )}
