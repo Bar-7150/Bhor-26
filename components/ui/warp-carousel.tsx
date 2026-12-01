@@ -1114,6 +1114,7 @@ export function WarpCarousel({
     ringCards.forEach((c, i) => {
       if (!c.coverImage) return;
       const img = new Image();
+      img.crossOrigin = 'anonymous';
       img.onload = () => {
         if (!alive) return;
         loadedImgs[i] = img;
