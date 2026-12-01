@@ -199,7 +199,7 @@ export default function DitheredFooter() {
     };
 
     const tick = (now: number) => {
-      const sequencePaused = document.querySelector<HTMLElement>('.story-sequence')?.dataset.paused === 'true';
+      const sequencePaused = document.documentElement.dataset.motionPaused === 'true';
       if (!inView || reducedQuery.matches || sequencePaused) {
         rafId = 0;
         return;
@@ -209,7 +209,7 @@ export default function DitheredFooter() {
     };
 
     const startLoop = () => {
-      const sequencePaused = document.querySelector<HTMLElement>('.story-sequence')?.dataset.paused === 'true';
+      const sequencePaused = document.documentElement.dataset.motionPaused === 'true';
       if (!rafId && inView && !reducedQuery.matches && !sequencePaused) {
         rafId = requestAnimationFrame(tick);
       }
@@ -277,7 +277,16 @@ export default function DitheredFooter() {
 
   return (
     <footer id="colophon" className="footer-dither">
-      <div className="content-width pt-16 pb-10 sm:pt-20 sm:pb-14">
+      {/* Smooth twilight gradient bridge from white #issue section into obsidian footer */}
+      <div
+        aria-hidden="true"
+        className="h-20 w-full sm:h-28"
+        style={{
+          background:
+            'linear-gradient(180deg, #ffffff 0%, #dce6f7 26%, #415896 58%, #131a2c 82%, #090a0e 100%)',
+        }}
+      />
+      <div className="content-width pt-12 pb-10 sm:pt-16 sm:pb-14">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-8">
           {/* Left column: Brand + Newsletter */}
           <div className="flex flex-col justify-between gap-8 lg:col-span-5">

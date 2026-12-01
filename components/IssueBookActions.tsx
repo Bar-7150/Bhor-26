@@ -33,7 +33,7 @@ export default function IssueBookActions() {
       <div className="flex flex-wrap items-center justify-center gap-3">
         <GlassButton
           size="lg"
-          tone="dark"
+          tone="light"
           onClick={() => router.push('/read')}
           contentClassName="gap-2.5 whitespace-nowrap"
           aria-label="View Bhor 26 magazine"
@@ -47,7 +47,7 @@ export default function IssueBookActions() {
             strokeWidth="1.9"
             strokeLinecap="round"
             strokeLinejoin="round"
-            className="text-[#a5b6e3]"
+            className="text-[#243973]"
             aria-hidden="true"
           >
             <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
@@ -58,7 +58,7 @@ export default function IssueBookActions() {
 
         <GlassButton
           size="lg"
-          tone="dark"
+          tone="light"
           onClick={handleDownloadPdf}
           contentClassName="gap-2.5 whitespace-nowrap"
           aria-label="Download Bhor 26 PDF"
@@ -72,7 +72,7 @@ export default function IssueBookActions() {
             strokeWidth="1.9"
             strokeLinecap="round"
             strokeLinejoin="round"
-            className="text-[#a5b6e3]"
+            className="text-[#243973]"
             aria-hidden="true"
           >
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
@@ -84,7 +84,7 @@ export default function IssueBookActions() {
       </div>
 
       {notice && (
-        <p className="text-center text-xs text-[#a5b6e3]" role="status">
+        <p className="text-center text-xs text-[#243973]" role="status">
           {notice}
         </p>
       )}

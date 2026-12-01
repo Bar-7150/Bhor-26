@@ -39,7 +39,7 @@ export default function IssueBook3D() {
         pages={ISSUE_PREVIEW_PAGES}
         autoAnimate={false}
         showBadge={false}
-        glowColor="rgba(140, 175, 240, 0.22)"
+        glowColor="rgba(36, 57, 115, 0.14)"
         cameraDistance={4.35}
         scale={1.06}
         onNavigateToRead={() => router.push('/read')}

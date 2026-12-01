@@ -69,28 +69,42 @@ export function OpeningStage() {
     };
   }, []);
 
-  // Phase 1 (0.04 -> 0.66): Pixelated top-and-bottom opening reveals the dithered colorful meadow
-  const revealProgress = smoothstep(0.04, 0.66, scrollProgress);
-  // Phase 2 (0.60 -> 0.94): After the meadow appears, butterflies bloom into vivid color
-  const butterflyColorProgress = smoothstep(0.6, 0.94, scrollProgress);
+  // Phase 1 (0.04 -> 0.42): Pixelated top-and-bottom opening reveals the dithered colorful meadow
+  const revealProgress = smoothstep(0.04, 0.42, scrollProgress);
+  // Phase 2 (0.36 -> 0.60): After the meadow appears, butterflies bloom into vivid color
+  const butterflyColorProgress = smoothstep(0.36, 0.6, scrollProgress);
 
   // Fade centered crest & college title away smoothly on scroll
-  const introOpacity = 1 - smoothstep(0.02, 0.25, scrollProgress);
-  // Reveal "Student Union Presents" smoothly once the dithered meadow opens
-  const presentsProgress = smoothstep(0.68, 0.94, scrollProgress);
+  const introOpacity = 1 - smoothstep(0.02, 0.16, scrollProgress);
+  // Reveal "Student Union Presents" once the meadow opens, then hold cleanly from 0.60 -> 0.72
+  const presentsIn = smoothstep(0.4, 0.6, scrollProgress);
+  // Slight delay + hold (0.60 -> 0.72), then central-bulged white transition (0.72 -> 0.97)
+  const whiteTransition = smoothstep(0.72, 0.97, scrollProgress);
+  const stageOpacity = 1 - smoothstep(0.75, 0.93, scrollProgress);
+  const presentsOpacity = presentsIn * stageOpacity;
 
-  // Keep SideRays radiant on black intro, softer over the bright dithered meadow
-  const raysOpacity = 0.95 - revealProgress * 0.38;
+  // Keep SideRays radiant on black intro, softer over meadow, fade smoothly into white transition
+  const raysOpacity = (0.95 - revealProgress * 0.38) * stageOpacity;
 
   return (
     <section
       ref={scrollContainerRef}
       aria-label="Kalyani Government Engineering College opening stage"
-      className="relative h-[320vh] w-full bg-black text-white"
+      className="relative h-[360vh] w-full bg-[#080a10] text-white"
     >
       {isPreloading && <BhorPreloader durationMs={4200} onComplete={handlePreloadComplete} />}
-      <div className="sticky top-0 h-screen w-full overflow-hidden">
-        <ButterflyStage
+      <div className="sticky top-0 h-screen w-full overflow-hidden bg-[#080a10]">
+        <div
+          className="relative h-full w-full will-change-transform"
+          style={{
+            opacity: stageOpacity,
+            transform: `translate3d(0, ${(-whiteTransition * 28).toFixed(1)}px, 0) scale(${(
+              1 +
+              whiteTransition * 0.04
+            ).toFixed(4)})`,
+          }}
+        >
+          <ButterflyStage
           videoSources={VIDEO_SOURCES}
           count={8}
           flightSpeed={1}
@@ -171,24 +185,24 @@ export function OpeningStage() {
               )}
             </div>
 
-            {presentsProgress > 0.01 && (
+            {presentsOpacity > 0.01 && (
               <div
                 className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-6 text-center select-none"
                 style={{
-                  opacity: presentsProgress,
-                  transform: `translate3d(0, ${((1 - presentsProgress) * 28).toFixed(1)}px, 0) scale(${(
+                  opacity: presentsOpacity,
+                  transform: `translate3d(0, ${((1 - presentsIn) * 28).toFixed(1)}px, 0) scale(${(
                     0.95 +
-                    presentsProgress * 0.05
+                    presentsIn * 0.05
                   ).toFixed(3)})`,
                   filter:
-                    presentsProgress < 0.99
-                      ? `blur(${((1 - presentsProgress) * 5).toFixed(2)}px)`
+                    presentsIn < 0.99
+                      ? `blur(${((1 - presentsIn) * 5).toFixed(2)}px)`
                       : 'none',
                 }}
               >
                 <div
                   className="mb-4 h-px bg-gradient-to-r from-transparent via-white/70 to-transparent"
-                  style={{ width: `${(presentsProgress * 160).toFixed(0)}px` }}
+                  style={{ width: `${(presentsIn * 160).toFixed(0)}px` }}
                 />
                 <p className="font-sans text-3xl leading-none font-extrabold tracking-[0.06em] text-white uppercase drop-shadow-[0_6px_28px_rgba(0,0,0,0.85)] sm:text-5xl md:text-6xl">
                   STUDENTS&apos; UNION
@@ -204,12 +218,66 @@ export function OpeningStage() {
                 </p>
                 <div
                   className="mt-4 h-px bg-gradient-to-r from-transparent via-white/50 to-transparent"
-                  style={{ width: `${(presentsProgress * 110).toFixed(0)}px` }}
+                  style={{ width: `${(presentsIn * 110).toFixed(0)}px` }}
                 />
               </div>
             )}
           </div>
-        </ButterflyStage>
+          </ButterflyStage>
+        </div>
+
+        {/* Seamless concave U-curved black-to-white dawn transition with delay & hold */}
+        {whiteTransition > 0.002 && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-0 right-[-8vw] left-[-8vw] z-30 h-[230vh] will-change-transform"
+            style={{
+              transform: `translate3d(0, ${(48 - whiteTransition * 102).toFixed(2)}%, 0)`,
+            }}
+          >
+            {/* Outer soft twilight-mist aura curving down in the center (concave U-valley) */}
+            <svg
+              viewBox="0 0 1440 1600"
+              preserveAspectRatio="none"
+              className="absolute inset-0 h-full w-full"
+              style={{ filter: 'blur(68px)' }}
+            >
+              <defs>
+                <linearGradient id="bhor-dawn-aura" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stopColor="#93afe8" stopOpacity="0.88" />
+                  <stop offset="22%" stopColor="#355094" stopOpacity="0.62" />
+                  <stop offset="52%" stopColor="#ffffff" stopOpacity="0.96" />
+                  <stop offset="100%" stopColor="#ffffff" stopOpacity="1" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M-80,1720 L-80,140 C260,140 450,560 720,560 C990,560 1180,140 1520,140 L1520,1720 Z"
+                fill="url(#bhor-dawn-aura)"
+              />
+            </svg>
+
+            {/* Primary feathered white curtain with seamless concave central dip */}
+            <svg
+              viewBox="0 0 1440 1600"
+              preserveAspectRatio="none"
+              className="absolute inset-0 h-full w-full"
+              style={{ filter: 'blur(38px)' }}
+            >
+              <defs>
+                <linearGradient id="bhor-dawn-white" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stopColor="#d8e4fb" stopOpacity="0.95" />
+                  <stop offset="18%" stopColor="#f4f7fe" stopOpacity="0.98" />
+                  <stop offset="36%" stopColor="#ffffff" stopOpacity="1" />
+                  <stop offset="100%" stopColor="#ffffff" stopOpacity="1" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M-80,1720 L-80,220 C260,220 450,640 720,640 C990,640 1180,220 1520,220 L1520,1720 Z"
+                fill="url(#bhor-dawn-white)"
+              />
+            </svg>
+          </div>
+        )}
       </div>
     </section>
   );
