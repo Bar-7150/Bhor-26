@@ -17,6 +17,7 @@
     "@react-three/fiber": "^9.8.2",
     "@types/three": "^0.187.0",
     "class-variance-authority": "^0.7.1",
+    "cloudinary": "^2.11.0",
     "maath": "^0.10.8",
     "next": "^16.0.0",
     "react": "^19.2.0",
