@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import ParticleText from './ParticleText';
+import PortalFieldCollection from './portal-field';
 
 export interface BhorPreloaderProps {
   /** Total duration in ms for the slow particle convergence into ভোর (default 4200) */
@@ -73,12 +74,23 @@ export function BhorPreloader({
       role="status"
       aria-live="polite"
       aria-label="Loading Bhor 26"
-      className={`fixed inset-0 z-50 bg-black transition-opacity duration-[1500ms] ease-in-out ${
+      className={`fixed inset-0 z-50 bg-[#05060a] transition-opacity duration-[1500ms] ease-in-out ${
         isExiting ? 'pointer-events-none opacity-0' : 'opacity-100'
       }`}
     >
+      {/* Portal Field glowing shader arc background */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
+        <PortalFieldCollection
+          mode="dark"
+          speed={1}
+          size={1}
+          length={1}
+          opacity={0.95}
+        />
+      </div>
+
       {/* Full-screen particle canvas: particles sweep slowly from all edges to form centered ভোর ২৬ */}
-      <div className="pointer-events-none absolute inset-0">
+      <div className="pointer-events-none absolute inset-0 z-10">
         <ParticleText
           text="ভোর ২৬"
           progress={rawProgress}

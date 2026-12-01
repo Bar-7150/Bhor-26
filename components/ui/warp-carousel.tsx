@@ -18,6 +18,10 @@ export interface WarpCard {
   footer?: string;
   /** Optional cover image URL drawn inside the card over the mesh backdrop. */
   coverImage?: string;
+  /** Render the cover image cleanly without placeholder numeral/widget overlays. */
+  pureCover?: boolean;
+  /** Normalized crop rectangle [x, y, width, height] (0-1) to trim scanner/PDF margins. */
+  coverCrop?: [number, number, number, number];
   /** Mesh gradient: 42 colours, a 6 by 7 grid read row by row from the top left, smoothed with a B-spline. Fewer colours are spread evenly over the grid. */
   mesh?: string[];
   /** Numeral fill, left to right. */
@@ -400,15 +404,34 @@ function paintCard(
   ctx.clearRect(0, 0, w, h);
   paintMesh(ctx, w, h, card.mesh);
 
-  // If a cover image is provided, draw it inside the card with editorial vignette
+  // If a cover image is provided, draw it inside the card
   if (coverImg && coverImg.naturalWidth > 0) {
+    const [cx, cy, cwNorm, chNorm] = card.coverCrop ?? [0, 0, 1, 1];
+    const sx = cx * coverImg.naturalWidth;
+    const sy = cy * coverImg.naturalHeight;
+    const sw = cwNorm * coverImg.naturalWidth;
+    const sh = chNorm * coverImg.naturalHeight;
+
     ctx.save();
-    ctx.globalAlpha = 0.68;
-    const scale = Math.max(w / coverImg.naturalWidth, h / coverImg.naturalHeight);
-    const dw = coverImg.naturalWidth * scale;
-    const dh = coverImg.naturalHeight * scale;
-    ctx.drawImage(coverImg, (w - dw) / 2, (h - dh) / 2, dw, dh);
+    ctx.globalAlpha = card.pureCover ? 1 : 0.68;
+    const scale = Math.max(w / sw, h / sh);
+    const dw = sw * scale;
+    const dh = sh * scale;
+    ctx.drawImage(coverImg, sx, sy, sw, sh, (w - dw) / 2, (h - dh) / 2, dw, dh);
     ctx.globalAlpha = 1;
+
+    if (card.pureCover) {
+      const gloss = ctx.createLinearGradient(0, 0, 0, h);
+      gloss.addColorStop(0, "rgba(255, 255, 255, 0.08)");
+      gloss.addColorStop(0.22, "rgba(255, 255, 255, 0)");
+      gloss.addColorStop(0.82, "rgba(0, 0, 0, 0)");
+      gloss.addColorStop(1, "rgba(0, 0, 0, 0.24)");
+      ctx.fillStyle = gloss;
+      ctx.fillRect(0, 0, w, h);
+      ctx.restore();
+      return;
+    }
+
     const scrim = ctx.createLinearGradient(0, 0, 0, h);
     scrim.addColorStop(0, "rgba(6, 8, 14, 0.56)");
     scrim.addColorStop(0.45, "rgba(6, 8, 14, 0.14)");
@@ -416,6 +439,10 @@ function paintCard(
     ctx.fillStyle = scrim;
     ctx.fillRect(0, 0, w, h);
     ctx.restore();
+  }
+
+  if (card.pureCover) {
+    return;
   }
 
   ctx.setTransform(k, 0, 0, k, 0, 0);

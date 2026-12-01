@@ -12,6 +12,7 @@ const glassButtonVariants = cva("relative font-medium tracking-tight", {
       sm: "h-8 px-3 text-xs sm:h-9 sm:px-3.5 sm:text-sm",
       lg: "h-12 px-7 text-base",
       icon: "h-8 w-8 sm:h-9 sm:w-9",
+      "icon-lg": "h-12 w-12 sm:h-14 sm:w-14",
     },
   },
   defaultVariants: {
@@ -29,7 +30,7 @@ export type GlassTone =
 
 export interface GlassButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>,
-    VariantProps<typeof glassButtonVariants> {
+  VariantProps<typeof glassButtonVariants> {
   contentClassName?: string;
   wrapClassName?: string;
   tone?: GlassTone;

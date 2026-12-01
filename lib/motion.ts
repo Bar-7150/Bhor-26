@@ -2,14 +2,14 @@ const clamp = (value: number) => Math.max(0, Math.min(1, value));
 const ease = (value: number) => value * value * (3 - 2 * value);
 
 export function initializeMotion() {
+  const sequenceElement = document.querySelector<HTMLElement>('.story-sequence');
   const heroElement = document.querySelector<HTMLElement>('#hero');
-  const issueElement = document.querySelector<HTMLElement>('#issue');
   const loaderElement = document.querySelector<HTMLElement>('#intro-loader');
   const skip = loaderElement?.querySelector<HTMLButtonElement>('[data-intro-skip]') ?? null;
   const toggleElement = document.querySelector<HTMLButtonElement>('#motion-toggle');
-  if (!heroElement || !issueElement || !toggleElement) return;
+  if (!sequenceElement || !heroElement || !toggleElement) return;
 
-  const [hero, issue, toggle] = [heroElement, issueElement, toggleElement] as const;
+  const [sequence, hero, toggle] = [sequenceElement, heroElement, toggleElement] as const;
   const stages = [...hero.querySelectorAll<HTMLImageElement>('[data-bloom-stage]')];
   const firstStage = stages[0];
   if (!firstStage) return;
@@ -63,13 +63,17 @@ export function initializeMotion() {
     frame = 0;
     const height = window.innerHeight;
     const still = paused || preference.matches;
-    const heroProgress = still ? 1 : clamp(-hero.getBoundingClientRect().top / (height * 0.57));
-    const issueProgress = still
-      ? 1
-      : clamp((height * 0.84 - issue.getBoundingClientRect().top) / (height * 0.6));
-    hero.style.setProperty('--story-progress', heroProgress.toFixed(3));
-    issue.style.setProperty('--issue-progress', issueProgress.toFixed(3));
-    const progress = heroProgress * 2;
+    sequence.dataset.paused = still ? 'true' : 'false';
+    const maxScroll = Math.max(1, sequence.offsetHeight - height);
+    const raw = clamp(-sequence.getBoundingClientRect().top / maxScroll);
+    const bloomProgress = still ? 1 : clamp(raw / 0.48);
+    const slideProgress = still ? 0 : ease(clamp((raw - 0.54) / 0.42));
+
+    sequence.style.setProperty('--story-progress', bloomProgress.toFixed(3));
+    sequence.style.setProperty('--slide-progress', slideProgress.toFixed(3));
+    sequence.style.setProperty('--issue-progress', slideProgress.toFixed(3));
+
+    const progress = bloomProgress * 2;
     for (const [i, stage] of stages.entries()) {
       stage.style.opacity = i === 0 ? '1' : String(ease(clamp(progress - i + 1)));
     }

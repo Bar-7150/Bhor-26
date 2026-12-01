@@ -76,9 +76,8 @@ function PageSheet({
 
   return (
     <div
-      className={`relative flex h-full w-full flex-col overflow-hidden select-none ${
-        isDark ? 'bg-[#0d1019]' : 'bg-white'
-      }`}
+      className={`relative flex h-full w-full flex-col overflow-hidden select-none ${isDark ? 'bg-[#0d1019]' : 'bg-white'
+        }`}
     >
       <div className="relative flex-1 overflow-hidden">
         <img
@@ -97,15 +96,15 @@ function PageSheet({
           style={
             side === 'left'
               ? {
-                  right: 0,
-                  background:
-                    'linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.36) 100%)',
-                }
+                right: 0,
+                background:
+                  'linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.36) 100%)',
+              }
               : {
-                  left: 0,
-                  background:
-                    'linear-gradient(270deg, transparent 0%, rgba(0,0,0,0.36) 100%)',
-                }
+                left: 0,
+                background:
+                  'linear-gradient(270deg, transparent 0%, rgba(0,0,0,0.36) 100%)',
+              }
           }
         />
       )}
@@ -864,15 +863,15 @@ export function Book({
 
     const backPos = isNextDir
       ? {
-          left: anchorX,
-          top: corner === 'bottom' ? anchorY - h : anchorY,
-          origin: corner === 'bottom' ? '0% 100%' : '0% 0%',
-        }
+        left: anchorX,
+        top: corner === 'bottom' ? anchorY - h : anchorY,
+        origin: corner === 'bottom' ? '0% 100%' : '0% 0%',
+      }
       : {
-          left: anchorX - w,
-          top: corner === 'bottom' ? anchorY - h : anchorY,
-          origin: corner === 'bottom' ? '100% 100%' : '100% 0%',
-        };
+        left: anchorX - w,
+        top: corner === 'bottom' ? anchorY - h : anchorY,
+        origin: corner === 'bottom' ? '100% 100%' : '100% 0%',
+      };
 
     // Gradient angle aligned perpendicular to the fold crease
     const gradDeg = (geom.angleRad * 180) / Math.PI + 90;
@@ -898,9 +897,8 @@ export function Book({
         onPointerMove={handleStagePointerMove}
         onPointerUp={handleStagePointerUp}
         onClick={handleStageClick}
-        className={`relative flex h-full w-full flex-col justify-between overflow-hidden transition-colors duration-300 ${
-          zoom > 1 ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'
-        } ${isDark ? 'text-[#f0f0ec]' : 'text-[#090a0e]'}`}
+        className={`relative flex h-full w-full flex-col justify-between overflow-hidden transition-colors duration-300 ${zoom > 1 ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'
+          } ${isDark ? 'text-[#f0f0ec]' : 'text-[#090a0e]'}`}
       >
         {/* Soft vignette over GlyphSwell to frame the magazine spread */}
         <div
@@ -913,468 +911,454 @@ export function Book({
           }}
         />
 
-      {/* Minimal Header */}
-      <header
-        data-reader-ui
-        className="relative z-20 flex items-center justify-between px-4 pt-4 sm:px-8 sm:pt-5"
-      >
-        <div className="flex items-baseline gap-3">
-          <span
-            className="text-2xl tracking-tight sm:text-3xl"
-            style={{ fontFamily: 'var(--font-display), Georgia, serif' }}
-          >
-            {title}
-            <span className={isDark ? 'text-[#a5b6e3]' : 'text-[#3d548d]'}>.</span>
-          </span>
-          <span
-            className={`hidden text-xs tracking-wide sm:inline ${
-              isDark ? 'text-[#aeb3bf]' : 'text-[#555a66]'
+        {/* Minimal Header */}
+        <header
+          data-reader-ui
+          className="relative z-20 flex items-center justify-between px-4 pt-4 sm:px-8 sm:pt-5"
+        >
+          <div className="flex items-baseline gap-3">
+            <span
+              className="text-2xl tracking-tight sm:text-3xl"
+              style={{ fontFamily: 'var(--font-display), Georgia, serif' }}
+            >
+              {title}
+              <span className={isDark ? 'text-[#a5b6e3]' : 'text-[#3d548d]'}>.</span>
+            </span>
+            <span
+              className={`hidden text-xs tracking-wide sm:inline ${isDark ? 'text-[#aeb3bf]' : 'text-[#555a66]'
+                }`}
+            >
+              {subtitle}
+            </span>
+          </div>
+        </header>
+
+        {/* Subtle Left & Right Side Affordances (Desktop) */}
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none fixed inset-y-0 left-0 z-10 hidden w-20 items-center justify-start pl-5 transition-opacity md:flex ${canGoPrev ? 'opacity-50' : 'opacity-15'
             }`}
+        >
+          <span
+            className={`flex h-9 w-9 items-center justify-center rounded-full border backdrop-blur-md ${isDark
+              ? 'border-[#303443] bg-[#101421]/70 text-[#f0f0ec]'
+              : 'border-[#c8c2b4] bg-[#f8f6f0]/80 text-[#090a0e]'
+              }`}
           >
-            {subtitle}
+            ‹
           </span>
         </div>
-      </header>
-
-      {/* Subtle Left & Right Side Affordances (Desktop) */}
-      <div
-        aria-hidden="true"
-        className={`pointer-events-none fixed inset-y-0 left-0 z-10 hidden w-20 items-center justify-start pl-5 transition-opacity md:flex ${
-          canGoPrev ? 'opacity-50' : 'opacity-15'
-        }`}
-      >
-        <span
-          className={`flex h-9 w-9 items-center justify-center rounded-full border backdrop-blur-md ${
-            isDark
-              ? 'border-[#303443] bg-[#101421]/70 text-[#f0f0ec]'
-              : 'border-[#c8c2b4] bg-[#f8f6f0]/80 text-[#090a0e]'
-          }`}
-        >
-          ‹
-        </span>
-      </div>
-      <div
-        aria-hidden="true"
-        className={`pointer-events-none fixed inset-y-0 right-0 z-10 hidden w-20 items-center justify-end pr-5 transition-opacity md:flex ${
-          canGoNext ? 'opacity-50' : 'opacity-15'
-        }`}
-      >
-        <span
-          className={`flex h-9 w-9 items-center justify-center rounded-full border backdrop-blur-md ${
-            isDark
-              ? 'border-[#303443] bg-[#101421]/70 text-[#f0f0ec]'
-              : 'border-[#c8c2b4] bg-[#f8f6f0]/80 text-[#090a0e]'
-          }`}
-        >
-          ›
-        </span>
-      </div>
-
-      {/* Flipbook Stage */}
-      <div className="relative z-10 flex flex-1 items-center justify-center px-3 pb-20 sm:px-10 sm:pb-24">
         <div
-          ref={bookContainerRef}
-          onPointerMove={handleBookPointerMove}
-          onPointerLeave={handleBookPointerLeave}
-          className={`${styles.bookStage} relative`}
-          style={{
-            width: `${stageW}px`,
-            height: `${stageH}px`,
-            transform: `translate3d(${pan.x + renderModel.shiftX * zoom}px, ${pan.y}px, 0) scale(${zoom})`,
-            transition: activeFlip ? 'none' : 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
-          }}
+          aria-hidden="true"
+          className={`pointer-events-none fixed inset-y-0 right-0 z-10 hidden w-20 items-center justify-end pr-5 transition-opacity md:flex ${canGoNext ? 'opacity-50' : 'opacity-15'
+            }`}
         >
-          {isSinglePage ? (
-            /* Mobile Single-Page Portrait Flipbook */
-            <div
-              className={`relative h-full w-full overflow-hidden rounded-sm border shadow-[0_24px_60px_rgba(0,0,0,0.68)] ${
-                isDark ? 'border-[#303443]' : 'border-[#c8c2b4]'
+          <span
+            className={`flex h-9 w-9 items-center justify-center rounded-full border backdrop-blur-md ${isDark
+              ? 'border-[#303443] bg-[#101421]/70 text-[#f0f0ec]'
+              : 'border-[#c8c2b4] bg-[#f8f6f0]/80 text-[#090a0e]'
               }`}
-            >
-              {renderModel.underRight && (
-                <PageSheet
-                  page={renderModel.underRight}
-                  side="single"
-                  theme={theme}
-                />
-              )}
+          >
+            ›
+          </span>
+        </div>
 
-              {foldVisuals && renderModel.unpeeledPage && (
-                <div
-                  className={`${styles.turningLeaf} pointer-events-none absolute inset-0 z-20 overflow-hidden`}
-                  style={{ clipPath: foldVisuals.unpeeledClip }}
-                >
+        {/* Flipbook Stage */}
+        <div className="relative z-10 flex flex-1 items-center justify-center px-3 pb-20 sm:px-10 sm:pb-24">
+          <div
+            ref={bookContainerRef}
+            onPointerMove={handleBookPointerMove}
+            onPointerLeave={handleBookPointerLeave}
+            className={`${styles.bookStage} relative`}
+            style={{
+              width: `${stageW}px`,
+              height: `${stageH}px`,
+              transform: `translate3d(${pan.x + renderModel.shiftX * zoom}px, ${pan.y}px, 0) scale(${zoom})`,
+              transition: activeFlip ? 'none' : 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
+            }}
+          >
+            {isSinglePage ? (
+              /* Mobile Single-Page Portrait Flipbook */
+              <div
+                className={`relative h-full w-full overflow-hidden rounded-sm border shadow-[0_24px_60px_rgba(0,0,0,0.68)] ${isDark ? 'border-[#303443]' : 'border-[#c8c2b4]'
+                  }`}
+              >
+                {renderModel.underRight && (
                   <PageSheet
-                    page={renderModel.unpeeledPage}
+                    page={renderModel.underRight}
                     side="single"
                     theme={theme}
                   />
-                </div>
-              )}
+                )}
 
-              {foldVisuals && renderModel.backFacePage && (
-                <div
-                  className={`${styles.turningLeaf} pointer-events-none absolute inset-0 z-30 overflow-hidden`}
-                  style={{
-                    clipPath: foldVisuals.foldedClip,
-                    opacity: foldVisuals.progress > 0.72 ? clamp((1 - foldVisuals.progress) / 0.28, 0, 1) : 1,
-                  }}
-                >
+                {foldVisuals && renderModel.unpeeledPage && (
                   <div
-                    className="absolute"
-                    style={{
-                      width: `${pageSize.width}px`,
-                      height: `${pageSize.height}px`,
-                      left: `${foldVisuals.backPos.left}px`,
-                      top: `${foldVisuals.backPos.top}px`,
-                      transformOrigin: foldVisuals.backPos.origin,
-                      transform: `rotate(${foldVisuals.backRotationDeg.toFixed(2)}deg)`,
-                    }}
+                    className={`${styles.turningLeaf} pointer-events-none absolute inset-0 z-20 overflow-hidden`}
+                    style={{ clipPath: foldVisuals.unpeeledClip }}
                   >
                     <PageSheet
-                      page={renderModel.backFacePage}
+                      page={renderModel.unpeeledPage}
                       side="single"
                       theme={theme}
                     />
+                  </div>
+                )}
+
+                {foldVisuals && renderModel.backFacePage && (
+                  <div
+                    className={`${styles.turningLeaf} pointer-events-none absolute inset-0 z-30 overflow-hidden`}
+                    style={{
+                      clipPath: foldVisuals.foldedClip,
+                      opacity: foldVisuals.progress > 0.72 ? clamp((1 - foldVisuals.progress) / 0.28, 0, 1) : 1,
+                    }}
+                  >
+                    <div
+                      className="absolute"
+                      style={{
+                        width: `${pageSize.width}px`,
+                        height: `${pageSize.height}px`,
+                        left: `${foldVisuals.backPos.left}px`,
+                        top: `${foldVisuals.backPos.top}px`,
+                        transformOrigin: foldVisuals.backPos.origin,
+                        transform: `rotate(${foldVisuals.backRotationDeg.toFixed(2)}deg)`,
+                      }}
+                    >
+                      <PageSheet
+                        page={renderModel.backFacePage}
+                        side="single"
+                        theme={theme}
+                      />
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0"
+                        style={{
+                          background:
+                            'linear-gradient(90deg, rgba(0,0,0,0.28) 0%, rgba(255,255,255,0.16) 14%, transparent 45%)',
+                        }}
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : (
+              /* Desktop Two-Page Spread Flipbook with Diagonal StPageFlip Curl */
+              <div className="relative h-full w-full">
+                {/* Left Static Page Slot */}
+                {renderModel.underLeft && (
+                  <div
+                    className={`absolute top-0 left-0 h-full w-1/2 overflow-hidden rounded-l-sm border border-r-0 shadow-[0_28px_72px_rgba(0,0,0,0.65)] ${isDark ? 'border-[#303443]' : 'border-[#c8c2b4]'
+                      }`}
+                  >
+                    <PageSheet
+                      page={renderModel.underLeft}
+                      side="left"
+                      theme={theme}
+                    />
+                  </div>
+                )}
+
+                {/* Right Static Page Slot */}
+                {renderModel.underRight && (
+                  <div
+                    className={`absolute top-0 right-0 h-full w-1/2 overflow-hidden rounded-r-sm border shadow-[0_28px_72px_rgba(0,0,0,0.65)] ${renderModel.underLeft ? 'border-l-0' : 'rounded-l-sm'
+                      } ${isDark ? 'border-[#303443]' : 'border-[#c8c2b4]'}`}
+                  >
+                    <PageSheet
+                      page={renderModel.underRight}
+                      side={renderModel.underLeft ? 'right' : 'single'}
+                      theme={theme}
+                    />
+                  </div>
+                )}
+
+                {/* Central Spine Seam (when spread is open) */}
+                {renderModel.underLeft && renderModel.underRight && (
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-y-0 left-1/2 z-10 w-px -translate-x-1/2 bg-black/45"
+                  />
+                )}
+
+                {/* Cast Shadow Under the Curling Diagonal Leaf */}
+                {foldVisuals && (
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 z-15"
+                    style={{
+                      background: `linear-gradient(${foldVisuals.gradDeg.toFixed(1)}deg, rgba(0,0,0,0) 44%, rgba(0,0,0,${(
+                        0.32 * Math.sin(foldVisuals.progress * Math.PI + 0.25)
+                      ).toFixed(3)}) 50%, rgba(0,0,0,0) 56%)`,
+                      opacity: foldVisuals.progress > 0.02 ? 1 : 0,
+                    }}
+                  />
+                )}
+
+                {/* Layer 2: Unpeeled Portion of the Turning Page */}
+                {foldVisuals && renderModel.unpeeledPage && (
+                  <div
+                    className={`${styles.turningLeaf} pointer-events-none absolute inset-0 z-20 overflow-hidden`}
+                    style={{ clipPath: foldVisuals.unpeeledClip }}
+                  >
+                    <div
+                      className={`absolute top-0 h-full w-1/2 overflow-hidden border ${foldVisuals.isNextDir
+                        ? 'right-0 rounded-r-sm border-l-0'
+                        : 'left-0 rounded-l-sm border-r-0'
+                        } ${isDark ? 'border-[#303443]' : 'border-[#c8c2b4]'}`}
+                    >
+                      <PageSheet
+                        page={renderModel.unpeeledPage}
+                        side={foldVisuals.isNextDir ? 'right' : 'left'}
+                        theme={theme}
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {/* Layer 3: Folded-Back Leaf (Reverse Side of Turning Page) */}
+                {foldVisuals && renderModel.backFacePage && (
+                  <div
+                    className={`${styles.turningLeaf} pointer-events-none absolute inset-0 z-30 overflow-hidden`}
+                    style={{
+                      clipPath: foldVisuals.foldedClip,
+                      filter: 'drop-shadow(0 12px 24px rgba(0, 0, 0, 0.42))',
+                    }}
+                  >
+                    <div
+                      className={`absolute overflow-hidden border ${isDark ? 'border-[#303443]' : 'border-[#c8c2b4]'
+                        }`}
+                      style={{
+                        width: `${pageSize.width}px`,
+                        height: `${pageSize.height}px`,
+                        left: `${foldVisuals.backPos.left}px`,
+                        top: `${foldVisuals.backPos.top}px`,
+                        transformOrigin: foldVisuals.backPos.origin,
+                        transform: `rotate(${foldVisuals.backRotationDeg.toFixed(2)}deg)`,
+                      }}
+                    >
+                      <PageSheet
+                        page={renderModel.backFacePage}
+                        side={foldVisuals.isNextDir ? 'left' : 'right'}
+                        theme={theme}
+                      />
+                    </div>
+
+                    {/* Curved Paper Fold Highlight & Crease Depth */}
                     <div
                       aria-hidden="true"
                       className="pointer-events-none absolute inset-0"
                       style={{
-                        background:
-                          'linear-gradient(90deg, rgba(0,0,0,0.28) 0%, rgba(255,255,255,0.16) 14%, transparent 45%)',
+                        background: `linear-gradient(${foldVisuals.gradDeg.toFixed(1)}deg, rgba(0,0,0,0.22) 0%, rgba(255,255,255,0.22) 18%, rgba(0,0,0,0.06) 55%, rgba(0,0,0,0.18) 100%)`,
+                        mixBlendMode: 'soft-light',
                       }}
                     />
                   </div>
-                </div>
-              )}
-            </div>
-          ) : (
-            /* Desktop Two-Page Spread Flipbook with Diagonal StPageFlip Curl */
-            <div className="relative h-full w-full">
-              {/* Left Static Page Slot */}
-              {renderModel.underLeft && (
-                <div
-                  className={`absolute top-0 left-0 h-full w-1/2 overflow-hidden rounded-l-sm border border-r-0 shadow-[0_28px_72px_rgba(0,0,0,0.65)] ${
-                    isDark ? 'border-[#303443]' : 'border-[#c8c2b4]'
-                  }`}
-                >
-                  <PageSheet
-                    page={renderModel.underLeft}
-                    side="left"
-                    theme={theme}
-                  />
-                </div>
-              )}
-
-              {/* Right Static Page Slot */}
-              {renderModel.underRight && (
-                <div
-                  className={`absolute top-0 right-0 h-full w-1/2 overflow-hidden rounded-r-sm border shadow-[0_28px_72px_rgba(0,0,0,0.65)] ${
-                    renderModel.underLeft ? 'border-l-0' : 'rounded-l-sm'
-                  } ${isDark ? 'border-[#303443]' : 'border-[#c8c2b4]'}`}
-                >
-                  <PageSheet
-                    page={renderModel.underRight}
-                    side={renderModel.underLeft ? 'right' : 'single'}
-                    theme={theme}
-                  />
-                </div>
-              )}
-
-              {/* Central Spine Seam (when spread is open) */}
-              {renderModel.underLeft && renderModel.underRight && (
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-0 left-1/2 z-10 w-px -translate-x-1/2 bg-black/45"
-                />
-              )}
-
-              {/* Cast Shadow Under the Curling Diagonal Leaf */}
-              {foldVisuals && (
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 z-15"
-                  style={{
-                    background: `linear-gradient(${foldVisuals.gradDeg.toFixed(1)}deg, rgba(0,0,0,0) 44%, rgba(0,0,0,${(
-                      0.32 * Math.sin(foldVisuals.progress * Math.PI + 0.25)
-                    ).toFixed(3)}) 50%, rgba(0,0,0,0) 56%)`,
-                    opacity: foldVisuals.progress > 0.02 ? 1 : 0,
-                  }}
-                />
-              )}
-
-              {/* Layer 2: Unpeeled Portion of the Turning Page */}
-              {foldVisuals && renderModel.unpeeledPage && (
-                <div
-                  className={`${styles.turningLeaf} pointer-events-none absolute inset-0 z-20 overflow-hidden`}
-                  style={{ clipPath: foldVisuals.unpeeledClip }}
-                >
-                  <div
-                    className={`absolute top-0 h-full w-1/2 overflow-hidden border ${
-                      foldVisuals.isNextDir
-                        ? 'right-0 rounded-r-sm border-l-0'
-                        : 'left-0 rounded-l-sm border-r-0'
-                    } ${isDark ? 'border-[#303443]' : 'border-[#c8c2b4]'}`}
-                  >
-                    <PageSheet
-                      page={renderModel.unpeeledPage}
-                      side={foldVisuals.isNextDir ? 'right' : 'left'}
-                      theme={theme}
-                    />
-                  </div>
-                </div>
-              )}
-
-              {/* Layer 3: Folded-Back Leaf (Reverse Side of Turning Page) */}
-              {foldVisuals && renderModel.backFacePage && (
-                <div
-                  className={`${styles.turningLeaf} pointer-events-none absolute inset-0 z-30 overflow-hidden`}
-                  style={{
-                    clipPath: foldVisuals.foldedClip,
-                    filter: 'drop-shadow(0 12px 24px rgba(0, 0, 0, 0.42))',
-                  }}
-                >
-                  <div
-                    className={`absolute overflow-hidden border ${
-                      isDark ? 'border-[#303443]' : 'border-[#c8c2b4]'
-                    }`}
-                    style={{
-                      width: `${pageSize.width}px`,
-                      height: `${pageSize.height}px`,
-                      left: `${foldVisuals.backPos.left}px`,
-                      top: `${foldVisuals.backPos.top}px`,
-                      transformOrigin: foldVisuals.backPos.origin,
-                      transform: `rotate(${foldVisuals.backRotationDeg.toFixed(2)}deg)`,
-                    }}
-                  >
-                    <PageSheet
-                      page={renderModel.backFacePage}
-                      side={foldVisuals.isNextDir ? 'left' : 'right'}
-                      theme={theme}
-                    />
-                  </div>
-
-                  {/* Curved Paper Fold Highlight & Crease Depth */}
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0"
-                    style={{
-                      background: `linear-gradient(${foldVisuals.gradDeg.toFixed(1)}deg, rgba(0,0,0,0.22) 0%, rgba(255,255,255,0.22) 18%, rgba(0,0,0,0.06) 55%, rgba(0,0,0,0.18) 100%)`,
-                      mixBlendMode: 'soft-light',
-                    }}
-                  />
-                </div>
-              )}
-            </div>
-          )}
+                )}
+              </div>
+            )}
+          </div>
         </div>
-      </div>
 
-      {/* Transient Status Toast */}
-      {notice && (
-        <div
-          data-reader-ui
-          role="status"
-          className={`fixed bottom-20 left-1/2 z-40 -translate-x-1/2 rounded-full border px-4 py-1.5 text-xs backdrop-blur-md ${
-            isDark
+        {/* Transient Status Toast */}
+        {notice && (
+          <div
+            data-reader-ui
+            role="status"
+            className={`fixed bottom-20 left-1/2 z-40 -translate-x-1/2 rounded-full border px-4 py-1.5 text-xs backdrop-blur-md ${isDark
               ? 'border-[#303443] bg-[#101421]/90 text-[#f0f0ec]'
               : 'border-[#c8c2b4] bg-[#f7f4ec]/95 text-[#090a0e]'
-          }`}
-        >
-          {notice}
-        </div>
-      )}
+              }`}
+          >
+            {notice}
+          </div>
+        )}
 
-      {/* Floating Apple Liquid Glass Pill Toolbar */}
-      <div
-        data-reader-ui
-        className="fixed inset-x-0 bottom-4 z-30 flex justify-center px-3 sm:bottom-6"
-      >
+        {/* Floating Apple Liquid Glass Pill Toolbar */}
         <div
-          data-tone={isDark ? 'dark' : 'light'}
-          className={`${glassDockClass} flex max-w-[calc(100vw-1rem)] items-center gap-1.5 overflow-x-auto px-2.5 py-2 sm:gap-2 sm:overflow-visible sm:px-3 sm:py-2 ${
-            isDark ? 'text-[#f0f0ec]' : 'text-[#090a0e]'
-          }`}
+          data-reader-ui
+          className="fixed inset-x-0 bottom-4 z-30 flex justify-center px-3 sm:bottom-6"
         >
-          {/* Page Turn Cluster */}
-          <div className="flex shrink-0 items-center gap-1.5">
-            <GlassButton
-              size="icon"
-              tone={isDark ? 'dark' : 'light'}
-              onClick={() => flipPrev('bottom')}
-              disabled={!canGoPrev}
-              aria-label="Previous page"
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="m15 18-6-6 6-6" />
-              </svg>
-            </GlassButton>
+          <div
+            data-tone={isDark ? 'dark' : 'light'}
+            className={`${glassDockClass} flex max-w-[calc(100vw-1rem)] items-center gap-1.5 overflow-x-auto px-2.5 py-2 sm:gap-2 sm:overflow-visible sm:px-3 sm:py-2 ${isDark ? 'text-[#f0f0ec]' : 'text-[#090a0e]'
+              }`}
+          >
+            {/* Page Turn Cluster */}
+            <div className="flex shrink-0 items-center gap-1.5">
+              <GlassButton
+                size="icon"
+                tone={isDark ? 'dark' : 'light'}
+                onClick={() => flipPrev('bottom')}
+                disabled={!canGoPrev}
+                aria-label="Previous page"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="m15 18-6-6 6-6" />
+                </svg>
+              </GlassButton>
 
-            {/* Editable Page Counter Pill */}
-            <form
-              onSubmit={handlePageJumpSubmit}
-              className={`flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-xs backdrop-blur-md transition sm:h-9 sm:px-3 sm:text-sm ${
-                isDark
+              {/* Editable Page Counter Pill */}
+              <form
+                onSubmit={handlePageJumpSubmit}
+                className={`flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-xs backdrop-blur-md transition sm:h-9 sm:px-3 sm:text-sm ${isDark
                   ? 'border-white/12 bg-white/[0.06] text-[#aeb3bf] shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]'
                   : 'border-black/[0.07] bg-white/75 text-[#555a66] shadow-[0_2px_6px_rgba(15,23,42,0.05),inset_0_1px_0_rgba(255,255,255,0.95)]'
-              }`}
-            >
-              <input
-                type="text"
-                inputMode="numeric"
-                aria-label="Current page number"
-                value={pageInput}
-                onChange={(e) => setPageInput(e.target.value.replace(/[^0-9]/g, ''))}
-                onBlur={handlePageJumpSubmit}
-                className={`w-7 rounded-full px-1 py-0.5 text-center text-xs font-medium tabular-nums outline-none sm:w-8 sm:text-sm ${
-                  isDark
+                  }`}
+              >
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  aria-label="Current page number"
+                  value={pageInput}
+                  onChange={(e) => setPageInput(e.target.value.replace(/[^0-9]/g, ''))}
+                  onBlur={handlePageJumpSubmit}
+                  className={`w-7 rounded-full px-1 py-0.5 text-center text-xs font-medium tabular-nums outline-none sm:w-8 sm:text-sm ${isDark
                     ? 'bg-white/12 text-[#f0f0ec] focus:ring-1 focus:ring-[#a5b6e3]'
                     : 'bg-black/[0.06] text-[#090a0e] focus:ring-1 focus:ring-[#243973]'
-                }`}
-              />
-              <span className="tabular-nums">/ {totalPages}</span>
-            </form>
+                    }`}
+                />
+                <span className="tabular-nums">/ {totalPages}</span>
+              </form>
 
-            <GlassButton
-              size="icon"
-              tone={isDark ? 'dark' : 'light'}
-              onClick={() => flipNext('bottom')}
-              disabled={!canGoNext}
-              aria-label="Next page"
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="m9 18 6-6-6-6" />
-              </svg>
-            </GlassButton>
-          </div>
-
-          {/* Divider */}
-          <span className={`mx-0.5 h-5 w-px shrink-0 ${isDark ? 'bg-white/15' : 'bg-black/10'}`} />
-
-          {/* Zoom Cluster */}
-          <div className="flex shrink-0 items-center gap-1.5">
-            <GlassButton
-              size="icon"
-              tone={isDark ? 'dark' : 'light'}
-              onClick={handleZoomOut}
-              disabled={zoom <= MIN_ZOOM}
-              aria-label="Zoom out"
-            >
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="11" cy="11" r="7" />
-                <path d="m21 21-4.3-4.3" />
-                <path d="M8 11h6" />
-              </svg>
-            </GlassButton>
-
-            <GlassButton
-              size="sm"
-              tone={isDark ? 'dark' : 'light'}
-              onClick={handleZoomReset}
-              title="Reset zoom to 100%"
-              className="px-3 tabular-nums sm:px-3.5"
-            >
-              {Math.round(zoom * 100)}%
-            </GlassButton>
-
-            <GlassButton
-              size="icon"
-              tone={isDark ? 'dark' : 'light'}
-              onClick={handleZoomIn}
-              disabled={zoom >= MAX_ZOOM}
-              aria-label="Zoom in"
-            >
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="11" cy="11" r="7" />
-                <path d="m21 21-4.3-4.3" />
-                <path d="M11 8v6" />
-                <path d="M8 11h6" />
-              </svg>
-            </GlassButton>
-          </div>
-
-          {/* Theme & Fullscreen Cluster */}
-          <div className="flex shrink-0 items-center gap-1.5">
-            <GlassButton
-              size="icon"
-              tone={isDark ? 'accent-dark' : 'accent-light'}
-              onClick={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
-              aria-label={isDark ? 'Switch to white reading theme' : 'Switch to dark reading theme'}
-              title={isDark ? 'White reading mode' : 'Dark reading mode'}
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="12" cy="12" r="4" />
-                <path d="M12 2v2" />
-                <path d="M12 20v2" />
-                <path d="m4.93 4.93 1.41 1.41" />
-                <path d="m17.66 17.66 1.41 1.41" />
-                <path d="M2 12h2" />
-                <path d="M20 12h2" />
-                <path d="m6.34 17.66-1.41 1.41" />
-                <path d="m19.07 4.93-1.41 1.41" />
-              </svg>
-            </GlassButton>
-
-            <GlassButton
-              size="icon"
-              tone={isDark ? 'dark' : 'light'}
-              onClick={toggleFullscreen}
-              aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
-              title={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
-              wrapClassName="hidden sm:inline-flex"
-            >
-              {isFullscreen ? (
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M8 3v3a2 2 0 0 1-2 2H3" />
-                  <path d="M21 8h-3a2 2 0 0 1-2-2V3" />
-                  <path d="M3 16h3a2 2 0 0 1 2 2v3" />
-                  <path d="M16 21v-3a2 2 0 0 1 2-2h3" />
+              <GlassButton
+                size="icon"
+                tone={isDark ? 'dark' : 'light'}
+                onClick={() => flipNext('bottom')}
+                disabled={!canGoNext}
+                aria-label="Next page"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="m9 18 6-6-6-6" />
                 </svg>
-              ) : (
+              </GlassButton>
+            </div>
+
+            {/* Divider */}
+            <span className={`mx-0.5 h-5 w-px shrink-0 ${isDark ? 'bg-white/15' : 'bg-black/10'}`} />
+
+            {/* Zoom Cluster */}
+            <div className="flex shrink-0 items-center gap-1.5">
+              <GlassButton
+                size="icon"
+                tone={isDark ? 'dark' : 'light'}
+                onClick={handleZoomOut}
+                disabled={zoom <= MIN_ZOOM}
+                aria-label="Zoom out"
+              >
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M3 8V5a2 2 0 0 1 2-2h3" />
-                  <path d="M16 3h3a2 2 0 0 1 2 2v3" />
-                  <path d="M21 16v3a2 2 0 0 1-2 2h-3" />
-                  <path d="M8 21H5a2 2 0 0 1-2-2v-3" />
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="m21 21-4.3-4.3" />
+                  <path d="M8 11h6" />
                 </svg>
-              )}
-            </GlassButton>
-          </div>
+              </GlassButton>
 
-          {/* Divider */}
-          <span className={`mx-0.5 h-5 w-px shrink-0 ${isDark ? 'bg-white/15' : 'bg-black/10'}`} />
+              <GlassButton
+                size="sm"
+                tone={isDark ? 'dark' : 'light'}
+                onClick={handleZoomReset}
+                title="Reset zoom to 100%"
+                className="px-3 tabular-nums sm:px-3.5"
+              >
+                {Math.round(zoom * 100)}%
+              </GlassButton>
 
-          {/* Download & Close Cluster */}
-          <div className="flex shrink-0 items-center gap-1.5">
-            <GlassButton
-              size="icon"
-              tone={isDark ? 'dark' : 'light'}
-              onClick={handleDownload}
-              aria-label="Download magazine"
-              title="Download"
-            >
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                <polyline points="7 10 12 15 17 10" />
-                <line x1="12" x2="12" y1="15" y2="3" />
-              </svg>
-            </GlassButton>
+              <GlassButton
+                size="icon"
+                tone={isDark ? 'dark' : 'light'}
+                onClick={handleZoomIn}
+                disabled={zoom >= MAX_ZOOM}
+                aria-label="Zoom in"
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="m21 21-4.3-4.3" />
+                  <path d="M11 8v6" />
+                  <path d="M8 11h6" />
+                </svg>
+              </GlassButton>
+            </div>
 
-            <GlassButton
-              size="icon"
-              tone={isDark ? 'danger-dark' : 'danger-light'}
-              onClick={onClose}
-              aria-label="Close reader"
-              title="Close"
-            >
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M18 6 6 18" />
-                <path d="m6 6 12 12" />
-              </svg>
-            </GlassButton>
+            {/* Theme & Fullscreen Cluster */}
+            <div className="flex shrink-0 items-center gap-1.5">
+              <GlassButton
+                size="icon"
+                tone={isDark ? 'accent-dark' : 'accent-light'}
+                onClick={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+                aria-label={isDark ? 'Switch to white reading theme' : 'Switch to dark reading theme'}
+                title={isDark ? 'White reading mode' : 'Dark reading mode'}
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 2v2" />
+                  <path d="M12 20v2" />
+                  <path d="m4.93 4.93 1.41 1.41" />
+                  <path d="m17.66 17.66 1.41 1.41" />
+                  <path d="M2 12h2" />
+                  <path d="M20 12h2" />
+                  <path d="m6.34 17.66-1.41 1.41" />
+                  <path d="m19.07 4.93-1.41 1.41" />
+                </svg>
+              </GlassButton>
+
+              <GlassButton
+                size="icon"
+                tone={isDark ? 'dark' : 'light'}
+                onClick={toggleFullscreen}
+                aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+                title={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
+                wrapClassName="hidden sm:inline-flex"
+              >
+                {isFullscreen ? (
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M8 3v3a2 2 0 0 1-2 2H3" />
+                    <path d="M21 8h-3a2 2 0 0 1-2-2V3" />
+                    <path d="M3 16h3a2 2 0 0 1 2 2v3" />
+                    <path d="M16 21v-3a2 2 0 0 1 2-2h3" />
+                  </svg>
+                ) : (
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M3 8V5a2 2 0 0 1 2-2h3" />
+                    <path d="M16 3h3a2 2 0 0 1 2 2v3" />
+                    <path d="M21 16v3a2 2 0 0 1-2 2h-3" />
+                    <path d="M8 21H5a2 2 0 0 1-2-2v-3" />
+                  </svg>
+                )}
+              </GlassButton>
+            </div>
+
+            {/* Divider */}
+            <span className={`mx-0.5 h-5 w-px shrink-0 ${isDark ? 'bg-white/15' : 'bg-black/10'}`} />
+
+            {/* Download & Close Cluster */}
+            <div className="flex shrink-0 items-center gap-1.5">
+              <GlassButton
+                size="icon"
+                tone={isDark ? 'dark' : 'light'}
+                onClick={handleDownload}
+                aria-label="Download magazine"
+                title="Download"
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" x2="12" y1="15" y2="3" />
+                </svg>
+              </GlassButton>
+
+              <GlassButton
+                size="icon"
+                tone={isDark ? 'danger-dark' : 'danger-light'}
+                onClick={onClose}
+                aria-label="Close reader"
+                title="Close"
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M18 6 6 18" />
+                  <path d="m6 6 12 12" />
+                </svg>
+              </GlassButton>
+            </div>
           </div>
         </div>
-      </div>
       </div>
     </GlyphSwell>
   );
