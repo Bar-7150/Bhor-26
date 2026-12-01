@@ -1,50 +1,53 @@
 'use client';
 
-import dynamic from 'next/dynamic';
-import { useRouter } from 'next/navigation';
-import type { PageData } from '@/components/Book3DViewer';
-
-const Book3DViewer = dynamic(() => import('@/components/Book3DViewer'), {
-  ssr: false,
-  loading: () => (
-    <div className="flex h-full w-full items-center justify-center">
-      <div className="cover w-[min(64vw,17.5rem)] opacity-75">
-        <img
-          src="/assets/bhor-orchid.webp"
-          alt="Bhor 26 magazine cover"
-          width={1200}
-          height={675}
-          loading="lazy"
-        />
-      </div>
-    </div>
-  ),
-});
-
-const ISSUE_PREVIEW_PAGES: PageData[] = [
-  { front: '/assets/bhor-orchid.webp', back: '/assets/bloom-bud.webp' },
-  { front: '/assets/bloom-opening.webp', back: '/assets/bloom-open.webp' },
-  { front: '/assets/bhor-bloom.webp', back: '/assets/bhor-gesture.webp' },
-  { front: '/assets/bhor-fold.webp', back: '/assets/meadow-bg.jpg' },
-  { front: '/assets/bloom-bud.webp', back: '/assets/bloom-open.webp' },
-  { front: '/assets/bhor-gesture.webp', back: '/assets/bhor-orchid.webp' },
-];
+import Link from 'next/link';
+import { Tilt } from '@/components/core/tilt';
 
 export default function IssueBook3D() {
-  const router = useRouter();
-
   return (
-    <div className="issue-book-stage relative h-[min(45svh,21rem)] w-[min(86vw,24rem)] min-[721px]:h-[min(64svh,31rem)] min-[721px]:w-[min(40vw,28rem)]">
-      <Book3DViewer
-        pages={ISSUE_PREVIEW_PAGES}
-        autoAnimate={false}
-        showBadge={false}
-        glowColor="rgba(36, 57, 115, 0.14)"
-        cameraDistance={4.35}
-        scale={1.06}
-        onNavigateToRead={() => router.push('/read')}
-        title="Drag to inspect or click to read Bhor ’26"
+    <div className="issue-book-stage relative flex items-center justify-center py-2">
+      {/* Soft ambient glow behind the cover */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 scale-110 rounded-full blur-3xl opacity-70"
+        style={{
+          background:
+            'radial-gradient(circle, rgba(36, 57, 115, 0.16) 0%, transparent 70%)',
+        }}
       />
+
+      <Tilt
+        rotationFactor={22}
+        sensitivity={1.3}
+        perspective={900}
+        isRevese
+        springOptions={{
+          stiffness: 260,
+          damping: 24,
+          mass: 0.55,
+        }}
+        className="relative z-10 w-[min(64vw,17.5rem)] min-[721px]:w-[min(27vw,21.5rem)] aspect-[3/4] touch-pan-y select-none"
+      >
+        <Link
+          href="/read"
+          aria-label="Click to read Bhor ’26"
+          title="Click to read Bhor ’26"
+          className="group relative block h-full w-full overflow-hidden border border-[#6b82b7]/50 bg-[#05070e] shadow-[0_28px_60px_-14px_rgba(9,10,14,0.45)] outline-1 outline-transparent transition-shadow duration-300 [backface-visibility:hidden] hover:shadow-[0_34px_70px_-12px_rgba(20,32,68,0.52)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#243973]"
+        >
+          <img
+            src="/assets/bhor-orchid.webp"
+            alt="Bhor ’26 magazine cover"
+            width={1200}
+            height={675}
+            draggable={false}
+            className="h-full w-full object-cover object-[66%_center]"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-black/25 via-transparent to-white/10 opacity-80 transition-opacity duration-300 group-hover:opacity-100"
+          />
+        </Link>
+      </Tilt>
     </div>
   );
 }
