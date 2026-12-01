@@ -7,8 +7,32 @@ const display = localFont({ src: './fonts/instrument-serif.ttf', variable: '--fo
 const body = localFont({ src: './fonts/instrument-sans.ttf', variable: '--font-body', weight: '400 700', display: 'swap' });
 
 export const metadata: Metadata = {
-  title: { default: 'Bhor ’26', template: '%s | Bhor ’26' },
-  description: 'A magazine of writing and art. Preview the current issue and explore the archive.',
+  title: {
+    default: 'Bhor 2k26 | KGEC Official Magazine',
+    template: '%s | Bhor 2k26',
+  },
+  icons: {
+    icon: '/assets/kgec-logo.png',
+  },
+  description:
+    "Welcome to Bhor 2k26, the official magazine of Kalyani Government Engineering College! Dive into a vibrant collection of stories, innovations, and creative expressions from the talented students of KGEC. From groundbreaking technical articles and student achievements to artistic showcases and campus life chronicles, Bhor captures the essence of engineering brilliance meets creative passion. Experience the voice of KGEC's diverse community—where every page tells a story of growth, imagination, and excellence.",
+  keywords: [
+    'KGEC',
+    'Kalyani Government Engineering College',
+    'magazine',
+    'Bhor',
+    'Bhor 2k26',
+    'student contributions',
+    'engineering',
+    'creativity',
+    'innovation',
+  ],
+  openGraph: {
+    title: 'Bhor 2k26 | KGEC Official Magazine',
+    description:
+      'The official magazine showcasing the best of KGEC—student stories, innovations, and creative expressions.',
+    type: 'website',
+  },
 };
 
 export const viewport: Viewport = { themeColor: '#090a0e' };
