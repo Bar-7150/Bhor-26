@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useMotionValue } from 'motion/react';
+import { AnimatePresence, motion, useMotionValue, useReducedMotion } from 'motion/react';
 import { loadOpeningAssets, OPENING_ASSETS } from '@/lib/opening-assets';
 import { TextEffect } from './core/text-effect';
 import DawnAbout from './DawnAbout';
@@ -15,8 +15,6 @@ const NAV_LINKS = [
   { label: 'Read Bhor ’26', href: '/read' },
   { label: 'Current Issue', href: '#issue' },
   { label: 'Earlier Editions', href: '/archive' },
-  { label: 'The Walk', href: '/walk' },
-  { label: 'Reading Sample', href: '/issue' },
   { label: 'Colophon', href: '#colophon' },
 ] as const;
 
@@ -31,7 +29,6 @@ let hasPlayedPreloaderInDocument = false;
 export function OpeningStage() {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const stageWrapperRef = useRef<HTMLDivElement>(null);
-  const crestRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLDivElement>(null);
   const quoteRef = useRef<HTMLDivElement>(null);
   const dawnRef = useRef<HTMLDivElement>(null);
@@ -50,11 +47,15 @@ export function OpeningStage() {
   const [showDawn, setShowDawn] = useState(false);
   const [showDawnAbout, setShowDawnAbout] = useState(false);
   const [stageVisible, setStageVisible] = useState(true);
+  const [isLightHeader, setIsLightHeader] = useState(false);
+  const reducedMotion = useReducedMotion();
   const [navOpen, setNavOpen] = useState(false);
 
   const showDawnRef = useRef(false);
+  const showDawnAboutRef = useRef(false);
   const stageVisibleRef = useRef(true);
   const quoteProgressMV = useMotionValue(0);
+  const isLightHeaderRef = useRef(false);
 
   const handleReveal = useCallback(() => setIntroActive(true), []);
   const handlePreloadComplete = useCallback(() => {
@@ -72,11 +73,16 @@ export function OpeningStage() {
 
   useEffect(() => {
     if (!navOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setNavOpen(false);
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [navOpen]);
 
   useEffect(() => {
@@ -104,10 +110,25 @@ export function OpeningStage() {
         setShowDawn(nextShowDawn);
       }
 
+      const nextShowDawnAbout = whiteTransition >= 0.92;
+      if (nextShowDawnAbout !== showDawnAboutRef.current) {
+        showDawnAboutRef.current = nextShowDawnAbout;
+        setShowDawnAbout(nextShowDawnAbout);
+      }
+
       const nextStageVisible = stageOpacity > 0.01;
       if (nextStageVisible !== stageVisibleRef.current) {
         stageVisibleRef.current = nextStageVisible;
         setStageVisible(nextStageVisible);
+      }
+
+      const colophonTop = document.getElementById('colophon')?.getBoundingClientRect().top ?? Infinity;
+      const stageRect = scrollContainerRef.current?.getBoundingClientRect();
+      const pastOpeningStage = stageRect ? stageRect.bottom <= 72 : false;
+      const nextIsLight = (whiteTransition >= 0.48 || pastOpeningStage) && colophonTop > 72;
+      if (nextIsLight !== isLightHeaderRef.current) {
+        isLightHeaderRef.current = nextIsLight;
+        setIsLightHeader(nextIsLight);
       }
 
       if (stageWrapperRef.current) {
@@ -116,12 +137,6 @@ export function OpeningStage() {
           1 +
           whiteTransition * 0.04
         ).toFixed(4)})`;
-      }
-
-      if (crestRef.current) {
-        crestRef.current.style.opacity = introOpacity.toFixed(3);
-        crestRef.current.style.transform = `translate3d(0, ${(-p * 24).toFixed(1)}px, 0)`;
-        crestRef.current.style.pointerEvents = introOpacity < 0.1 ? 'none' : 'auto';
       }
 
       if (titleRef.current) {
@@ -160,6 +175,13 @@ export function OpeningStage() {
       const rect = el.getBoundingClientRect();
       const maxScroll = Math.max(1, el.scrollHeight - window.innerHeight);
       targetScrollRef.current = clamp01(-rect.top / maxScroll);
+      const colophonTop = document.getElementById('colophon')?.getBoundingClientRect().top ?? Infinity;
+      const pastOpeningStage = rect.bottom <= 72;
+      const nextIsLight = (smoothstep(0.75, 0.99, currentScrollRef.current) >= 0.48 || pastOpeningStage) && colophonTop > 72;
+      if (nextIsLight !== isLightHeaderRef.current) {
+        isLightHeaderRef.current = nextIsLight;
+        setIsLightHeader(nextIsLight);
+      }
       if (!rafId && Math.abs(targetScrollRef.current - currentScrollRef.current) > 0.0001) {
         rafId = requestAnimationFrame(tick);
       }
@@ -190,6 +212,78 @@ export function OpeningStage() {
           onReveal={handleReveal}
           onComplete={handlePreloadComplete}
         />
+      )}
+      {introActive && (
+        <header
+          className={`pointer-events-none fixed top-5 right-5 left-5 z-40 flex items-center justify-between gap-4 transition-opacity duration-200 sm:top-8 sm:right-8 sm:left-8 ${
+            navOpen ? 'opacity-0' : 'opacity-100'
+          }`}
+        >
+          <div className={`${navOpen ? 'pointer-events-none' : 'pointer-events-auto'} flex items-center gap-2.5 select-none sm:gap-3.5`}>
+            <Image
+              src={OPENING_ASSETS.logo}
+              alt="Kalyani Government Engineering College crest"
+              width={96}
+              height={96}
+              priority
+              className={`h-10 w-10 shrink-0 object-contain transition-[filter,opacity] duration-300 sm:h-12 sm:w-12 ${
+                isLightHeader
+                  ? 'brightness-0 opacity-85'
+                  : 'drop-shadow-[0_0_16px_rgba(165,182,227,0.3)]'
+              }`}
+            />
+            <div
+              className={`font-sans text-[10px] leading-tight font-semibold tracking-[0.16em] uppercase transition-colors duration-300 sm:text-xs ${
+                isLightHeader ? 'text-black' : 'text-white/90 drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]'
+              }`}
+            >
+              <TextEffect as="span" per="char" preset="fade" delay={0.08} className="block">
+                KALYANI GOVERNMENT
+              </TextEffect>
+              <TextEffect
+                as="span"
+                per="char"
+                preset="fade"
+                delay={0.35}
+                className={`mt-0.5 block transition-colors duration-300 ${
+                  isLightHeader ? 'text-black/75' : 'text-white/75'
+                }`}
+              >
+                ENGINEERING COLLEGE
+              </TextEffect>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            aria-label={navOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={navOpen}
+            onClick={() => setNavOpen((prev) => !prev)}
+            className={`${navOpen ? 'pointer-events-none' : 'pointer-events-auto'} flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border backdrop-blur-md transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a5b6e3] ${
+              isLightHeader
+                ? 'border-[#243973]/20 bg-[#243973]/[0.06] text-[#243973] hover:border-[#243973]/40 hover:bg-[#243973]/[0.12]'
+                : 'border-white/15 bg-white/[0.06] text-white hover:border-white/30 hover:bg-white/[0.14]'
+            }`}
+          >
+            <span className="flex w-4 flex-col gap-[4.5px]" aria-hidden="true">
+              <span
+                className={`block h-[1.5px] w-full rounded-full bg-current transition-transform duration-200 ${
+                  navOpen ? 'translate-y-[6px] rotate-45' : ''
+                }`}
+              />
+              <span
+                className={`block h-[1.5px] w-full rounded-full bg-current transition-opacity duration-200 ${
+                  navOpen ? 'opacity-0' : 'opacity-100'
+                }`}
+              />
+              <span
+                className={`block h-[1.5px] w-full rounded-full bg-current transition-transform duration-200 ${
+                  navOpen ? '-translate-y-[6px] -rotate-45' : ''
+                }`}
+              />
+            </span>
+          </button>
+        </header>
       )}
       <div className="sticky top-0 h-screen w-full overflow-hidden bg-[#080a10]">
         <div
@@ -235,59 +329,6 @@ export function OpeningStage() {
           }}
         >
           <div className="relative flex h-screen items-center justify-center px-6 sm:px-12">
-            {/* Top-left hamburger navigation + KGEC crest & college name beside it */}
-            <div
-              ref={crestRef}
-              className="absolute top-5 left-5 z-30 flex items-center gap-3 sm:top-8 sm:left-8 sm:gap-4"
-            >
-              <button
-                type="button"
-                aria-label={navOpen ? 'Close navigation menu' : 'Open navigation menu'}
-                aria-expanded={navOpen}
-                onClick={() => setNavOpen((prev) => !prev)}
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.06] text-white backdrop-blur-md transition-colors hover:border-white/30 hover:bg-white/[0.14] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a5b6e3]"
-              >
-                <span className="flex w-4 flex-col gap-[4.5px]" aria-hidden="true">
-                  <span
-                    className={`block h-[1.5px] w-full rounded-full bg-current transition-transform duration-200 ${
-                      navOpen ? 'translate-y-[6px] rotate-45' : ''
-                    }`}
-                  />
-                  <span
-                    className={`block h-[1.5px] w-full rounded-full bg-current transition-opacity duration-200 ${
-                      navOpen ? 'opacity-0' : 'opacity-100'
-                    }`}
-                  />
-                  <span
-                    className={`block h-[1.5px] w-full rounded-full bg-current transition-transform duration-200 ${
-                      navOpen ? '-translate-y-[6px] -rotate-45' : ''
-                    }`}
-                  />
-                </span>
-              </button>
-
-              <div className="flex items-center gap-2.5 select-none sm:gap-3.5">
-                <Image
-                  src={assets.logo}
-                  alt="Kalyani Government Engineering College crest"
-                  width={96}
-                  height={96}
-                  priority
-                  className="h-10 w-10 shrink-0 object-contain drop-shadow-[0_0_20px_rgba(165,182,227,0.35)] sm:h-12 sm:w-12"
-                />
-                {introActive && (
-                  <h2 className="font-sans text-[10px] leading-tight font-semibold tracking-[0.16em] text-white/90 uppercase drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)] sm:text-xs">
-                    <TextEffect as="span" per="char" preset="fade" delay={0.08} className="block">
-                      KALYANI GOVERNMENT
-                    </TextEffect>
-                    <TextEffect as="span" per="char" preset="fade" delay={0.35} className="mt-0.5 block text-white/75">
-                      ENGINEERING COLLEGE
-                    </TextEffect>
-                  </h2>
-                )}
-              </div>
-            </div>
-
             {/* Centered Editorial Font-Paired Lockup: KGEC Students' Union presents */}
             <div
               ref={titleRef}
@@ -376,35 +417,6 @@ export function OpeningStage() {
           </ButterflyStage>}
         </div>
 
-        {/* Hamburger Navigation Drawer */}
-        {navOpen && (
-          <>
-            <div
-              aria-hidden="true"
-              onClick={() => setNavOpen(false)}
-              className="fixed inset-0 z-40 bg-black/45 backdrop-blur-[2px]"
-            />
-            <nav
-              aria-label="Primary navigation"
-              className="fixed top-20 left-5 z-50 w-64 rounded-2xl border border-white/15 bg-[#0b0e17]/90 p-3 text-white shadow-[0_24px_60px_rgba(0,0,0,0.75)] backdrop-blur-xl sm:top-24 sm:left-8"
-            >
-              <ul className="flex flex-col gap-1">
-                {NAV_LINKS.map((item) => (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      onClick={() => setNavOpen(false)}
-                      className="block rounded-xl px-3.5 py-2.5 text-sm font-medium tracking-wide text-white/85 transition-colors hover:bg-white/10 hover:text-white"
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          </>
-        )}
-
         {/* Concave black-to-white dawn transition */}
         {showDawn && (
           <div
@@ -461,6 +473,106 @@ export function OpeningStage() {
         )}
         {showDawnAbout && <DawnAbout />}
       </div>
+
+      {/* Full-Screen Transparent Navigation Pane Sliding in from Left */}
+      <AnimatePresence>
+        {navOpen && (
+          <motion.aside
+            role="dialog"
+            aria-modal="true"
+            aria-label="Site navigation"
+            initial={reducedMotion ? { opacity: 0 } : { x: '-100%' }}
+            animate={reducedMotion ? { opacity: 1 } : { x: 0 }}
+            exit={reducedMotion ? { opacity: 0 } : { x: '-100%' }}
+            transition={
+              reducedMotion
+                ? { duration: 0.15 }
+                : { duration: 0.48, ease: [0.22, 1, 0.36, 1] }
+            }
+            onClick={() => setNavOpen(false)}
+            className="fixed inset-0 z-50 flex cursor-pointer flex-col justify-between overflow-y-auto bg-[#070910]/72 px-6 py-6 text-white backdrop-blur-xl sm:px-12 sm:py-9"
+          >
+            <div
+              aria-hidden="true"
+              className="pointer-events-none fixed inset-0 opacity-60"
+              style={{
+                background:
+                  'radial-gradient(ellipse at 82% 18%, rgba(122, 167, 255, 0.14) 0%, transparent 55%)',
+              }}
+            />
+
+            {/* Top bar inside pane */}
+            <div className="relative z-10 flex items-center justify-between">
+              <Link
+                href="#top"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setNavOpen(false);
+                }}
+                aria-label="Bhor 2026"
+                className="inline-block"
+              >
+                <Image
+                  src="/assets/bhor-logo-white.webp"
+                  alt="ভোর ২০২৬ — Bhor 2026"
+                  width={776}
+                  height={428}
+                  sizes="130px"
+                  className="h-9 w-auto object-contain select-none sm:h-11"
+                />
+              </Link>
+            </div>
+
+            {/* Navigation links */}
+            <nav aria-label="Primary navigation" className="relative z-10 my-auto py-8">
+              <ul className="mx-auto flex max-w-3xl flex-col divide-y divide-white/10">
+                {NAV_LINKS.map((item, idx) => (
+                  <motion.li
+                    key={item.href}
+                    initial={reducedMotion ? false : { opacity: 0, x: -28 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={
+                      reducedMotion
+                        ? { duration: 0 }
+                        : { duration: 0.45, delay: 0.1 + idx * 0.045, ease: [0.22, 1, 0.36, 1] }
+                    }
+                  >
+                    <Link
+                      href={item.href}
+                      onClick={() => setNavOpen(false)}
+                      className="group flex items-baseline justify-between py-4 transition-colors sm:py-5"
+                    >
+                      <div className="flex items-baseline gap-4 sm:gap-7">
+                        <span className="font-sans text-xs font-medium tracking-[0.22em] text-[#a5b6e3]/75">
+                          {String(idx + 1).padStart(2, '0')}
+                        </span>
+                        <span
+                          className="text-3xl leading-none font-normal tracking-tight text-white/90 transition-transform duration-300 group-hover:translate-x-2 group-hover:text-white sm:text-5xl"
+                          style={{ fontFamily: 'var(--font-display), Georgia, serif' }}
+                        >
+                          {item.label}
+                        </span>
+                      </div>
+                      <span
+                        aria-hidden="true"
+                        className="text-lg text-white/35 transition-all duration-300 group-hover:translate-x-1 group-hover:text-[#a5b6e3]"
+                      >
+                        →
+                      </span>
+                    </Link>
+                  </motion.li>
+                ))}
+              </ul>
+            </nav>
+
+            {/* Footer note */}
+            <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-5 text-xs tracking-[0.18em] text-white/45 uppercase">
+              <span>Kalyani Government Engineering College</span>
+              <span>Students’ Union · Bhor ’26</span>
+            </div>
+          </motion.aside>
+        )}
+      </AnimatePresence>
     </section>
   );
 }
