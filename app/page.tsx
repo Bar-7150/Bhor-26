@@ -18,8 +18,7 @@ export default function Home() {
             <div className="issue-sticky">
               <IssueGlyphBackdrop />
               <div className="issue-track">
-                <div className="issue-lead" aria-hidden="true" />
-                <div className="issue-panel">
+                <div id="issue" className="issue-panel" tabIndex={-1}>
                   <div className="issue-content content-width">
                     <div className="issue-bengali">
                       <Image
@@ -42,7 +41,6 @@ export default function Home() {
                 </div>
               </div>
             </div>
-            <div id="issue" className="issue-anchor" tabIndex={-1} aria-hidden="true" />
           </section>
         </main>
         <DitheredFooter />

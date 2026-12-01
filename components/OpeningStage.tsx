@@ -5,21 +5,10 @@ import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { loadOpeningAssets, OPENING_ASSETS } from '@/lib/opening-assets';
 import { TextEffect } from './core/text-effect';
+import DawnAbout from './DawnAbout';
 import BhorPreloader from './ui/BhorPreloader';
 import ButterflyStage from './ui/ButterflyStage';
-import CursorImageTrail from './ui/CursorImageTrail';
 import DitheredPixelReveal from './ui/DitheredPixelReveal';
-
-const HERO_TRAIL_IMAGES = [
-  '/assets/bhor-orchid.webp',
-  '/assets/bhor-bloom.webp',
-  '/assets/bhor-gesture.webp',
-  '/assets/bhor-fold.webp',
-  '/assets/bloom-bud.webp',
-  '/assets/bloom-opening.webp',
-  '/assets/bloom-open.webp',
-  '/assets/meadow-bg.webp',
-] as const;
 
 const NAV_LINKS = [
   { label: 'Read Bhor ’26', href: '/read' },
@@ -42,7 +31,6 @@ export function OpeningStage() {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const stageWrapperRef = useRef<HTMLDivElement>(null);
   const crestRef = useRef<HTMLDivElement>(null);
-  const trailRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLDivElement>(null);
   const dawnRef = useRef<HTMLDivElement>(null);
 
@@ -58,13 +46,13 @@ export function OpeningStage() {
   const [assets, setAssets] = useState(() => hasPlayedPreloaderInDocument ? OPENING_ASSETS : null);
   const [assetProgress, setAssetProgress] = useState(0);
   const [showDawn, setShowDawn] = useState(false);
+  const [showDawnAbout, setShowDawnAbout] = useState(false);
   const [stageVisible, setStageVisible] = useState(true);
-  const [introVisible, setIntroVisible] = useState(true);
   const [navOpen, setNavOpen] = useState(false);
 
   const showDawnRef = useRef(false);
+  const showDawnAboutRef = useRef(false);
   const stageVisibleRef = useRef(true);
-  const introVisibleRef = useRef(true);
 
   const handleReveal = useCallback(() => setIntroActive(true), []);
   const handlePreloadComplete = useCallback(() => {
@@ -96,7 +84,7 @@ export function OpeningStage() {
       const revealProgress = smoothstep(0.04, 0.42, p);
       const butterflyColorProgress = smoothstep(0.36, 0.6, p);
       const introOpacity = 1 - smoothstep(0.02, 0.16, p);
-      const whiteTransition = smoothstep(0.6, 0.99, p);
+      const whiteTransition = smoothstep(0.58, 1.0, p);
       const stageOpacity = 1 - smoothstep(0.75, 0.98, p);
       const raysOpacity = (0.95 - revealProgress * 0.38) * stageOpacity;
 
@@ -111,20 +99,16 @@ export function OpeningStage() {
         setShowDawn(nextShowDawn);
       }
 
+      const nextShowDawnAbout = whiteTransition >= 0.92;
+      if (nextShowDawnAbout !== showDawnAboutRef.current) {
+        showDawnAboutRef.current = nextShowDawnAbout;
+        setShowDawnAbout(nextShowDawnAbout);
+      }
+
       const nextStageVisible = stageOpacity > 0.01;
       if (nextStageVisible !== stageVisibleRef.current) {
         stageVisibleRef.current = nextStageVisible;
         setStageVisible(nextStageVisible);
-      }
-
-      const nextIntroVisible = introOpacity > 0.05;
-      if (nextIntroVisible !== introVisibleRef.current) {
-        introVisibleRef.current = nextIntroVisible;
-        setIntroVisible(nextIntroVisible);
-      }
-
-      if (trailRef.current) {
-        trailRef.current.style.opacity = introOpacity.toFixed(3);
       }
 
       if (stageWrapperRef.current) {
@@ -192,7 +176,7 @@ export function OpeningStage() {
     <section
       ref={scrollContainerRef}
       aria-label="Kalyani Government Engineering College opening stage"
-      className="relative h-[360vh] w-full bg-[#080a10] text-white"
+      className="relative h-[300vh] w-full bg-[#080a10] text-white"
     >
       {isPreloading && (
         <BhorPreloader
@@ -246,14 +230,6 @@ export function OpeningStage() {
           }}
         >
           <div className="relative flex h-screen items-center justify-center px-6 sm:px-12">
-            {/* Mouse-pointer tracking image trail on the black hero screen */}
-            <div ref={trailRef} className="pointer-events-none absolute inset-0 z-[4]">
-              <CursorImageTrail
-                images={HERO_TRAIL_IMAGES}
-                active={introActive && introVisible && !navOpen}
-              />
-            </div>
-
             {/* Top-left hamburger navigation + KGEC crest & college name beside it */}
             <div
               ref={crestRef}
@@ -446,6 +422,7 @@ export function OpeningStage() {
             </svg>
           </div>
         )}
+        {showDawnAbout && <DawnAbout />}
       </div>
     </section>
   );
