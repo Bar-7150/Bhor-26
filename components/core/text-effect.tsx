@@ -4,6 +4,9 @@ import React from 'react';
 import {
   AnimatePresence,
   motion,
+  useMotionTemplate,
+  useTransform,
+  type MotionValue,
   type TargetAndTransition,
   type Transition,
   type Variant,
@@ -34,6 +37,8 @@ export type TextEffectProps = {
   containerTransition?: Transition;
   segmentTransition?: Transition;
   style?: React.CSSProperties;
+  progress?: MotionValue<number>;
+  progressRange?: [number, number];
 };
 
 const defaultStaggerTimes: Record<PerType, number> = {
@@ -155,6 +160,67 @@ const AnimationComponent: React.FC<{
 
 AnimationComponent.displayName = 'AnimationComponent';
 
+const ScrollSegment: React.FC<{
+  segment: string;
+  progress: MotionValue<number>;
+  start: number;
+  end: number;
+  preset: PresetType;
+  per: PerType;
+  segmentWrapperClassName?: string;
+}> = React.memo(({ segment, progress, start, end, preset, per, segmentWrapperClassName }) => {
+  const isWhitespace = /^\s+$/.test(segment);
+  const safeEnd = Math.max(start + 0.001, end);
+  const opacity = useTransform(progress, [start, safeEnd], [0, 1]);
+  const y = useTransform(progress, [start, safeEnd], [16, 0]);
+  const blur = useTransform(progress, [start, safeEnd], [10, 0]);
+  const filter = useMotionTemplate`blur(${blur}px)`;
+  const scale = useTransform(progress, [start, safeEnd], [0, 1]);
+
+  if (isWhitespace && per !== 'line') {
+    return <span className="inline-block whitespace-pre">{segment}</span>;
+  }
+
+  const motionStyle: Record<string, unknown> = { opacity };
+  if (preset === 'fade-in-blur') {
+    motionStyle.y = y;
+    motionStyle.filter = filter;
+  } else if (preset === 'blur') {
+    motionStyle.filter = filter;
+  } else if (preset === 'slide') {
+    motionStyle.y = y;
+  } else if (preset === 'scale') {
+    motionStyle.scale = scale;
+  }
+
+  const content = (
+    <motion.span
+      aria-hidden={per !== 'line' ? 'true' : undefined}
+      style={motionStyle as React.CSSProperties}
+      className={
+        per === 'line'
+          ? 'block will-change-transform'
+          : 'inline-block whitespace-pre will-change-transform'
+      }
+    >
+      {segment}
+    </motion.span>
+  );
+
+  if (!segmentWrapperClassName) {
+    return content;
+  }
+
+  const defaultWrapperClassName = per === 'line' ? 'block' : 'inline-block';
+  return (
+    <span className={cn(defaultWrapperClassName, segmentWrapperClassName)}>
+      {content}
+    </span>
+  );
+});
+
+ScrollSegment.displayName = 'ScrollSegment';
+
 const splitText = (text: string, per: PerType) => {
   if (per === 'line') return text.split('\n');
   return text.split(/(\s+)/);
@@ -212,9 +278,45 @@ export function TextEffect({
   containerTransition,
   segmentTransition,
   style,
+  progress,
+  progressRange,
 }: TextEffectProps) {
   const segments = splitText(children, per);
   const MotionTag = motion[as as keyof typeof motion] as typeof motion.div;
+
+  if (progress) {
+    const [rangeStart, rangeEnd] = progressRange ?? [0, 1];
+    const totalSpan = Math.max(0.01, rangeEnd - rangeStart);
+    const isActiveSegment = (seg: string) => per === 'line' || !/^\s+$/.test(seg);
+    const activeCount = Math.max(1, segments.filter(isActiveSegment).length);
+    const wordWindow = totalSpan * Math.min(0.32, 3.2 / activeCount);
+    const step = activeCount > 1 ? (totalSpan - wordWindow) / (activeCount - 1) : 0;
+    let activeIdx = 0;
+
+    return (
+      <MotionTag className={className} style={style}>
+        {per !== 'line' ? <span className="sr-only">{children}</span> : null}
+        {segments.map((segment, index) => {
+          const active = isActiveSegment(segment);
+          const idx = active ? activeIdx++ : activeIdx;
+          const start = rangeStart + idx * step;
+          const end = activeCount === 1 ? rangeEnd : Math.min(rangeEnd, start + wordWindow);
+          return (
+            <ScrollSegment
+              key={`${per}-${index}-${segment}`}
+              segment={segment}
+              progress={progress}
+              start={start}
+              end={end}
+              preset={preset}
+              per={per}
+              segmentWrapperClassName={segmentWrapperClassName}
+            />
+          );
+        })}
+      </MotionTag>
+    );
+  }
 
   const baseVariants = preset
     ? presetVariants[preset]

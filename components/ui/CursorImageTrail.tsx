@@ -1,10 +1,11 @@
 'use client';
 
 import { useEffect, useRef, type RefObject } from 'react';
+import { ESPEKTRO_TRAIL_IMAGES } from '@/lib/cloudinary';
 
 export interface CursorImageTrailProps {
-  /** Image URLs cycled along the cursor path */
-  images: readonly string[];
+  /** Image URLs cycled along the cursor path (defaults to Espektro Cloudinary assets) */
+  images?: readonly string[];
   /** Minimum pointer travel in CSS px before spawning the next image */
   threshold?: number;
   /** Minimum ms between consecutive spawns */
@@ -27,7 +28,7 @@ export interface CursorImageTrailProps {
 const POOL_SIZE = 12;
 
 export function CursorImageTrail({
-  images,
+  images = ESPEKTRO_TRAIL_IMAGES,
   threshold = 145,
   minIntervalMs = 115,
   durationMs = 1150,

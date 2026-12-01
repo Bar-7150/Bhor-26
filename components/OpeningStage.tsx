@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion, useMotionValue, useReducedMotion } from 'motion/react';
 import { loadOpeningAssets, OPENING_ASSETS } from '@/lib/opening-assets';
 import { TextEffect } from './core/text-effect';
 import DawnAbout from './DawnAbout';
@@ -30,6 +30,7 @@ export function OpeningStage() {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const stageWrapperRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLDivElement>(null);
+  const quoteRef = useRef<HTMLDivElement>(null);
   const dawnRef = useRef<HTMLDivElement>(null);
 
   const targetScrollRef = useRef(0);
@@ -53,6 +54,7 @@ export function OpeningStage() {
   const showDawnRef = useRef(false);
   const showDawnAboutRef = useRef(false);
   const stageVisibleRef = useRef(true);
+  const quoteProgressMV = useMotionValue(0);
   const isLightHeaderRef = useRef(false);
 
   const handleReveal = useCallback(() => setIntroActive(true), []);
@@ -87,16 +89,19 @@ export function OpeningStage() {
     let rafId = 0;
 
     const applyProgress = (p: number) => {
-      const revealProgress = smoothstep(0.04, 0.42, p);
-      const butterflyColorProgress = smoothstep(0.36, 0.6, p);
-      const introOpacity = 1 - smoothstep(0.02, 0.16, p);
-      const whiteTransition = smoothstep(0.58, 1.0, p);
-      const stageOpacity = 1 - smoothstep(0.75, 0.98, p);
+      const revealProgress = smoothstep(0.025, 0.26, p);
+      const butterflyColorProgress = smoothstep(0.223, 0.372, p);
+      const introOpacity = 1 - smoothstep(0.012, 0.1, p);
+      const quoteProgress = clamp01((p - 0.375) / (0.685 - 0.375));
+      const quoteBackdropIn = smoothstep(0.37, 0.4, p);
+      const whiteTransition = smoothstep(0.75, 0.99, p);
+      const stageOpacity = 1 - smoothstep(0.84, 0.985, p);
       const raysOpacity = (0.95 - revealProgress * 0.38) * stageOpacity;
 
       revealProgressRef.current = revealProgress;
       butterflyColorRef.current = butterflyColorProgress;
       raysOpacityRef.current = raysOpacity;
+      quoteProgressMV.set(quoteProgress);
       revealWakeRef.current?.();
 
       const nextShowDawn = whiteTransition > 0.002;
@@ -140,6 +145,12 @@ export function OpeningStage() {
         titleRef.current.style.pointerEvents = introOpacity < 0.1 ? 'none' : 'auto';
       }
 
+      if (quoteRef.current) {
+        const quoteY = (1 - quoteBackdropIn) * 14 - whiteTransition * 24;
+        quoteRef.current.style.opacity = (quoteBackdropIn * stageOpacity).toFixed(3);
+        quoteRef.current.style.transform = `translate3d(0, ${quoteY.toFixed(1)}px, 0)`;
+      }
+
       if (dawnRef.current) {
         dawnRef.current.style.transform = `translate3d(0, ${(48 - whiteTransition * 102).toFixed(2)}%, 0)`;
       }
@@ -148,7 +159,7 @@ export function OpeningStage() {
     const tick = () => {
       rafId = 0;
       const diff = targetScrollRef.current - currentScrollRef.current;
-      if (Math.abs(diff) > 0.0004) {
+      if (Math.abs(diff) > 0.00025) {
         currentScrollRef.current += diff * 0.14;
         applyProgress(currentScrollRef.current);
         rafId = requestAnimationFrame(tick);
@@ -166,7 +177,7 @@ export function OpeningStage() {
       targetScrollRef.current = clamp01(-rect.top / maxScroll);
       const colophonTop = document.getElementById('colophon')?.getBoundingClientRect().top ?? Infinity;
       const pastOpeningStage = rect.bottom <= 72;
-      const nextIsLight = (smoothstep(0.58, 1.0, currentScrollRef.current) >= 0.48 || pastOpeningStage) && colophonTop > 72;
+      const nextIsLight = (smoothstep(0.75, 0.99, currentScrollRef.current) >= 0.48 || pastOpeningStage) && colophonTop > 72;
       if (nextIsLight !== isLightHeaderRef.current) {
         isLightHeaderRef.current = nextIsLight;
         setIsLightHeader(nextIsLight);
@@ -186,13 +197,13 @@ export function OpeningStage() {
       window.removeEventListener('scroll', updateTarget);
       window.removeEventListener('resize', updateTarget);
     };
-  }, [assets]);
+  }, [assets, quoteProgressMV]);
 
   return (
     <section
       ref={scrollContainerRef}
       aria-label="Kalyani Government Engineering College opening stage"
-      className="relative h-[300vh] w-full bg-[#080a10] text-white"
+      className="relative h-[520vh] w-full bg-[#080a10] text-white"
     >
       {isPreloading && (
         <BhorPreloader
@@ -369,6 +380,46 @@ export function OpeningStage() {
                   />
                 </>
               )}
+            </div>
+
+            {/* Quote revealed slowly once the full colorful meadow and butterflies are shown */}
+            <div
+              ref={quoteRef}
+              className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center px-6 text-center select-none will-change-transform"
+              style={{ opacity: 0 }}
+            >
+              <blockquote className="mx-auto max-w-3xl -translate-y-6 rounded-3xl bg-[radial-gradient(ellipse_at_center,rgba(6,9,18,0.58)_0%,rgba(6,9,18,0.22)_58%,transparent_80%)] px-4 py-6 sm:-translate-y-10 sm:px-8">
+                <TextEffect
+                  as="p"
+                  per="word"
+                  preset="fade-in-blur"
+                  progress={quoteProgressMV}
+                  progressRange={[0, 0.56]}
+                  className="text-xl leading-[1.48] font-normal tracking-[0.01em] text-white drop-shadow-[0_3px_12px_rgba(0,0,0,0.95)] sm:text-3xl md:text-[2.15rem]"
+                  style={{
+                    fontFamily: 'var(--font-display), Georgia, serif',
+                    textShadow:
+                      '0 2px 6px rgba(0, 0, 0, 0.96), 0 6px 18px rgba(3, 6, 14, 0.92), 0 12px 34px rgba(2, 4, 10, 0.85)',
+                  }}
+                >
+                  ভোর is not merely the end of darkness, but the rebirth of all that it once concealed.
+                </TextEffect>
+                <TextEffect
+                  as="p"
+                  per="word"
+                  preset="fade-in-blur"
+                  progress={quoteProgressMV}
+                  progressRange={[0.5, 1]}
+                  className="mt-4 text-lg leading-[1.5] font-normal tracking-[0.02em] text-[#e2ebff] italic drop-shadow-[0_3px_12px_rgba(0,0,0,0.95)] sm:mt-5 sm:text-2xl md:text-[1.7rem]"
+                  style={{
+                    fontFamily: 'var(--font-display), Georgia, serif',
+                    textShadow:
+                      '0 2px 6px rgba(0, 0, 0, 0.96), 0 6px 18px rgba(3, 6, 14, 0.92), 0 12px 34px rgba(2, 4, 10, 0.85)',
+                  }}
+                >
+                  In the quiet art of becoming, every transformation is a ভোর.
+                </TextEffect>
+              </blockquote>
             </div>
           </div>
           </ButterflyStage>}
