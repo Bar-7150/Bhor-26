@@ -111,6 +111,7 @@ export function OpeningStage() {
           butterflyColorProgress={butterflyColorProgress}
           mouseParallax
           dualRays
+          active={!isPreloading}
           backgroundLayer={
             <DitheredPixelReveal
               src={MEADOW_BG_SRC}
