@@ -11,6 +11,8 @@ export interface ParticleTextMouseControls {
 export interface ParticleTextProps {
   /** Text to construct out of interactive particles (supports Bengali/Unicode glyphs) */
   text?: string;
+  /** Optional image URL (e.g., white/alpha logo) to sample particles from instead of text */
+  imageSrc?: string;
   /** Assembly progress from 0 (scattered across full screen) to 1 (fully joined into text) */
   progress?: number;
   /** Vertical center ratio (0..1) where the assembled wordmark sits */
@@ -79,6 +81,7 @@ const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
 export function ParticleText({
   text = 'ভোর',
+  imageSrc,
   progress = 1,
   centerYRatio = 0.48,
   colors = DEFAULT_COLORS,
@@ -134,6 +137,8 @@ export function ParticleText({
     let rafId = 0;
     let textParticles: TextParticle[] = [];
     let dustParticles: DustParticle[] = [];
+    let loadedImage: HTMLImageElement | null = null;
+    let wasScattering = false;
     const pointer = { x: -9999, y: -9999, active: false };
 
     const buildParticles = () => {
@@ -146,33 +151,49 @@ export function ParticleText({
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      // Rasterize the Bengali wordmark centered at (width/2, height * centerYRatio)
+      // Rasterize the logo image (or fallback text) centered at (width/2, height * centerYRatio)
       const offscreen = document.createElement('canvas');
       offscreen.width = width;
       offscreen.height = height;
       const octx = offscreen.getContext('2d');
       if (!octx) return;
 
-      let fittedSize = fontSize;
-      if (autoFit) {
-        fittedSize = Math.min(height * 0.32, width * 0.27);
-        octx.font = `${fontWeight} ${fittedSize}px ${fontFamily}`;
-        const metrics = octx.measureText(text);
-        if (metrics.width > width * 0.74 && metrics.width > 0) {
-          fittedSize = fittedSize * ((width * 0.74) / metrics.width);
-        }
-        fittedSize = Math.max(84, fittedSize);
-      }
-
       const cx = width / 2;
       const cy = height * propsRef.current.centerYRatio;
 
       octx.clearRect(0, 0, width, height);
-      octx.fillStyle = '#ffffff';
-      octx.textAlign = 'center';
-      octx.textBaseline = 'middle';
-      octx.font = `${fontWeight} ${fittedSize}px ${fontFamily}`;
-      octx.fillText(text, cx, cy);
+
+      if (loadedImage && loadedImage.naturalWidth > 0 && loadedImage.naturalHeight > 0) {
+        const imgAspect = loadedImage.naturalWidth / loadedImage.naturalHeight;
+        const maxW = Math.min(width * 0.74, 560);
+        const maxH = height * 0.36;
+        let drawW = maxW;
+        let drawH = drawW / imgAspect;
+        if (drawH > maxH) {
+          drawH = maxH;
+          drawW = drawH * imgAspect;
+        }
+        const drawX = cx - drawW / 2;
+        const drawY = cy - drawH / 2;
+        octx.drawImage(loadedImage, drawX, drawY, drawW, drawH);
+      } else {
+        let fittedSize = fontSize;
+        if (autoFit) {
+          fittedSize = Math.min(height * 0.32, width * 0.27);
+          octx.font = `${fontWeight} ${fittedSize}px ${fontFamily}`;
+          const metrics = octx.measureText(text);
+          if (metrics.width > width * 0.74 && metrics.width > 0) {
+            fittedSize = fittedSize * ((width * 0.74) / metrics.width);
+          }
+          fittedSize = Math.max(84, fittedSize);
+        }
+
+        octx.fillStyle = '#ffffff';
+        octx.textAlign = 'center';
+        octx.textBaseline = 'middle';
+        octx.font = `${fontWeight} ${fittedSize}px ${fontFamily}`;
+        octx.fillText(text, cx, cy);
+      }
 
       const imgData = octx.getImageData(0, 0, width, height).data;
       const step = Math.max(1, Math.round(propsRef.current.particleGap));
@@ -180,12 +201,20 @@ export function ParticleText({
         propsRef.current.colors.length > 0 ? propsRef.current.colors : DEFAULT_COLORS;
       const baseSize = propsRef.current.particleSize;
 
+      const sampleStrength = (idx: number) => {
+        const alphaByte = imgData[idx + 3];
+        if (alphaByte <= 90) return 0;
+        const lum =
+          0.299 * imgData[idx] + 0.587 * imgData[idx + 1] + 0.114 * imgData[idx + 2];
+        return (alphaByte * lum) / 255;
+      };
+
       // Scan bounds for left-to-right + organic staggered arrival
       let minX = width;
       let maxX = 0;
       for (let y = 0; y < height; y += step) {
         for (let x = 0; x < width; x += step) {
-          if (imgData[(y * width + x) * 4 + 3] > 90) {
+          if (sampleStrength((y * width + x) * 4) > 90) {
             if (x < minX) minX = x;
             if (x > maxX) maxX = x;
           }
@@ -196,8 +225,8 @@ export function ParticleText({
       const nextText: TextParticle[] = [];
       for (let y = 0; y < height; y += step) {
         for (let x = 0; x < width; x += step) {
-          const alphaByte = imgData[(y * width + x) * 4 + 3];
-          if (alphaByte > 90) {
+          const strengthByte = sampleStrength((y * width + x) * 4);
+          if (strengthByte > 90) {
             // Spawn from across the ENTIRE viewport (including outer edges)
             const edgePick = Math.random();
             let sx = Math.random() * width;
@@ -212,9 +241,9 @@ export function ParticleText({
             }
 
             const normX = (x - minX) / spanX;
-            const delay = clamp01(normX * 0.28 + Math.random() * 0.24);
-            const outAngle = Math.atan2(y - cy, x - cx) + (Math.random() - 0.5) * 0.55;
-            const outSpeed = 1.4 + Math.random() * 5.2;
+            const delay = clamp01(normX * 0.32 + Math.random() * 0.26);
+            const outAngle = Math.atan2(y - cy, x - cx) + (Math.random() - 0.5) * 0.65;
+            const outSpeed = 2.6 + Math.random() * 7.2;
 
             nextText.push({
               x: sx,
@@ -227,7 +256,7 @@ export function ParticleText({
               vy: 0,
               size: baseSize * (0.7 + Math.random() * 0.55),
               color: palette[Math.floor(Math.random() * palette.length)],
-              maxAlpha: alphaByte / 255,
+              maxAlpha: Math.min(1, strengthByte / 255),
               alpha: 0.25 + Math.random() * 0.35,
               delay,
               swirlSign: Math.random() < 0.5 ? -1 : 1,
@@ -259,15 +288,34 @@ export function ParticleText({
     };
 
     const init = async () => {
-      try {
-        await Promise.race([
-          document.fonts
-            .load(`${fontWeight} 120px ${fontFamily}`, text)
-            .then(() => document.fonts.ready),
-          new Promise((resolve) => setTimeout(resolve, 1400)),
-        ]);
-      } catch {
-        // Fallback safely to system Bengali serif if FontFace fails
+      if (imageSrc) {
+        try {
+          const img = new Image();
+          img.decoding = 'async';
+          img.src = imageSrc;
+          await new Promise<void>((resolve, reject) => {
+            if (img.complete && img.naturalWidth > 0) {
+              resolve();
+              return;
+            }
+            img.onload = () => resolve();
+            img.onerror = () => reject(new Error('Image load failed'));
+          });
+          if (!cancelled) loadedImage = img;
+        } catch {
+          // Fall back to font rendering if image fails to load
+        }
+      } else {
+        try {
+          await Promise.race([
+            document.fonts
+              .load(`${fontWeight} 120px ${fontFamily}`, text)
+              .then(() => document.fonts.ready),
+            new Promise((resolve) => setTimeout(resolve, 1400)),
+          ]);
+        } catch {
+          // Fallback safely to system Bengali serif if FontFace fails
+        }
       }
       if (!cancelled) {
         buildParticles();
@@ -314,6 +362,8 @@ export function ParticleText({
       const radius = mc.radius ?? 135;
       const strength = mc.strength ?? 4.5;
       const isScattering = scatterRef.current;
+      const justBurst = isScattering && !wasScattering;
+      wasScattering = isScattering;
       const prog = progressRef.current;
 
       // 1. Render subtle ambient background dust
@@ -330,18 +380,24 @@ export function ParticleText({
         ctx.fill();
       }
 
-      // 2. Render full-screen converging Bengali wordmark particles
+      // 2. Render full-screen converging logo particles
       for (let i = 0; i < textParticles.length; i += 1) {
         const p = textParticles[i];
 
         if (isScattering) {
-          p.vx += p.scatterVx * 0.085;
-          p.vy += p.scatterVy * 0.085;
-          p.vx *= 0.97;
-          p.vy *= 0.97;
+          if (justBurst) {
+            p.vx = p.scatterVx * 1.45;
+            p.vy = p.scatterVy * 1.45;
+            p.alpha = Math.min(1, p.alpha + 0.14);
+          } else {
+            p.vx += p.scatterVx * 0.04;
+            p.vy += p.scatterVy * 0.04;
+            p.vx *= 0.965;
+            p.vy *= 0.965;
+          }
           p.x += p.vx;
           p.y += p.vy;
-          p.alpha = Math.max(0, p.alpha - 0.013);
+          p.alpha = Math.max(0, p.alpha - 0.011);
         } else {
           // Map overall loader progress [0..1] into each particle's staggered arrival [0..1]
           const localT = clamp01((prog - p.delay) / Math.max(0.25, 0.92 - p.delay));
@@ -404,7 +460,7 @@ export function ParticleText({
       window.removeEventListener('pointermove', onPointerMove);
       document.documentElement.removeEventListener('pointerleave', onPointerLeave);
     };
-  }, [text, fontFamily, fontSize, fontWeight, autoFit]);
+  }, [text, imageSrc, fontFamily, fontSize, fontWeight, autoFit]);
 
   return (
     <div

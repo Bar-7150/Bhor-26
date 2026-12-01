@@ -28,8 +28,14 @@ export function BhorPreloader({
   onComplete,
 }: BhorPreloaderProps) {
   const [rawProgress, setRawProgress] = useState(0);
+  const [isBursting, setIsBursting] = useState(false);
   const [isExiting, setIsExiting] = useState(false);
   const currentProgress = useRef(0);
+  const onRevealRef = useRef(onReveal);
+  const onCompleteRef = useRef(onComplete);
+  onRevealRef.current = onReveal;
+  onCompleteRef.current = onComplete;
+
   const reducedMotion = useSyncExternalStore(
     subscribeToReducedMotion,
     prefersReducedMotion,
@@ -50,31 +56,58 @@ export function BhorPreloader({
   useEffect(() => {
     const from = currentProgress.current;
     if (reducedMotion && ready) {
-      onReveal();
-      onComplete();
+      onRevealRef.current();
+      onCompleteRef.current();
       return;
     }
-    if (reducedMotion || from === target) return;
+    if (reducedMotion) return;
 
     let rafId = 0;
     let holdTimer: number | undefined;
+    let burstTimer: number | undefined;
     let exitTimer: number | undefined;
+
+    const triggerHoldAndBurst = () => {
+      // Hold once all particles settle into the logo, then burst outward and reveal stage
+      holdTimer = window.setTimeout(() => {
+        setIsBursting(true);
+        burstTimer = window.setTimeout(() => {
+          onRevealRef.current();
+          setIsExiting(true);
+          exitTimer = window.setTimeout(() => onCompleteRef.current(), 900);
+        }, 280);
+      }, 900);
+    };
+
+    if (from === target) {
+      if (ready) triggerHoldAndBurst();
+      return () => {
+        if (holdTimer) clearTimeout(holdTimer);
+        if (burstTimer) clearTimeout(burstTimer);
+        if (exitTimer) clearTimeout(exitTimer);
+      };
+    }
+
     const start = performance.now();
-    const duration = ready ? 550 : 300;
+    // Converge gradually so particles noticeably glide into the logo shape
+    const duration = ready ? Math.max(2000, Math.round((1 - from) * 3200)) : 450;
 
     const step = (now: number) => {
       const t = Math.min(1, (now - start) / duration);
-      currentProgress.current = from + (target - from) * (1 - (1 - t) ** 2);
+      // Smooth ease-in-out when converging to 1, ease-out during incremental asset progress
+      const eased = ready
+        ? t < 0.5
+          ? 2 * t * t
+          : 1 - Math.pow(-2 * t + 2, 2) / 2
+        : 1 - (1 - t) ** 2;
+
+      currentProgress.current = from + (target - from) * eased;
       setRawProgress(currentProgress.current);
 
       if (t < 1) {
         rafId = requestAnimationFrame(step);
       } else if (ready) {
-        holdTimer = window.setTimeout(() => {
-          onReveal();
-          setIsExiting(true);
-          exitTimer = window.setTimeout(onComplete, 500);
-        }, 150);
+        triggerHoldAndBurst();
       }
     };
 
@@ -83,42 +116,44 @@ export function BhorPreloader({
     return () => {
       cancelAnimationFrame(rafId);
       if (holdTimer) clearTimeout(holdTimer);
+      if (burstTimer) clearTimeout(burstTimer);
       if (exitTimer) clearTimeout(exitTimer);
     };
-  }, [target, ready, reducedMotion, onReveal, onComplete]);
+  }, [target, ready, reducedMotion]);
 
   return (
     <div
       role="status"
       aria-live="polite"
       aria-label="Loading Bhor 26"
-      className={`fixed inset-0 z-50 bg-[#05060a] transition-opacity duration-500 ease-in-out ${
+      className={`fixed inset-0 z-50 bg-[#05060a] transition-opacity duration-[900ms] ease-out ${
         isExiting ? 'pointer-events-none opacity-0' : 'opacity-100'
       }`}
     >
-      <span
-        aria-hidden="true"
-        className="absolute inset-0 hidden items-center justify-center text-4xl text-white motion-reduce:flex"
-        lang="bn"
-      >
-        ভোর ২৬
-      </span>
+      <div className="absolute inset-0 hidden items-center justify-center motion-reduce:flex">
+        <img
+          src="/assets/bhor-logo-white.webp"
+          alt="ভোর ২০২৬"
+          width={776}
+          height={428}
+          className="h-auto w-[min(74vw,26rem)] object-contain"
+        />
+      </div>
       {!reducedMotion && (
         <div className="pointer-events-none absolute inset-0 z-10" aria-hidden="true">
           <ParticleText
-            text="ভোর ২৬"
+            text="ভোর ২০২৬"
+            imageSrc="/assets/bhor-logo-white.webp"
             progress={rawProgress}
             centerYRatio={0.5}
-            fontFamily='"Noto Serif Bengali", "Tiro Bangla", "Vrinda", serif'
-            fontWeight={700}
             colors={['#ffffff', '#fafafa', '#e4e4e7', '#f4f4f5']}
             particleSize={1.85}
             particleGap={2}
             mouseControls={{ enabled: false }}
-            friction={0.87}
-            ease={0.034}
+            friction={0.88}
+            ease={0.025}
             autoFit
-            scatterOut={isExiting}
+            scatterOut={isBursting || isExiting}
           />
         </div>
       )}
