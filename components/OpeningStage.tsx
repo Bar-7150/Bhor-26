@@ -44,6 +44,7 @@ export function OpeningStage() {
   const crestRef = useRef<HTMLDivElement>(null);
   const trailRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLDivElement>(null);
+  const quoteRef = useRef<HTMLDivElement>(null);
   const dawnRef = useRef<HTMLDivElement>(null);
 
   const targetScrollRef = useRef(0);
@@ -58,11 +59,13 @@ export function OpeningStage() {
   const [assets, setAssets] = useState(() => hasPlayedPreloaderInDocument ? OPENING_ASSETS : null);
   const [assetProgress, setAssetProgress] = useState(0);
   const [showDawn, setShowDawn] = useState(false);
+  const [showQuote, setShowQuote] = useState(false);
   const [stageVisible, setStageVisible] = useState(true);
   const [introVisible, setIntroVisible] = useState(true);
   const [navOpen, setNavOpen] = useState(false);
 
   const showDawnRef = useRef(false);
+  const showQuoteRef = useRef(false);
   const stageVisibleRef = useRef(true);
   const introVisibleRef = useRef(true);
 
@@ -93,11 +96,12 @@ export function OpeningStage() {
     let rafId = 0;
 
     const applyProgress = (p: number) => {
-      const revealProgress = smoothstep(0.04, 0.42, p);
-      const butterflyColorProgress = smoothstep(0.36, 0.6, p);
+      const revealProgress = smoothstep(0.04, 0.4, p);
+      const butterflyColorProgress = smoothstep(0.34, 0.54, p);
       const introOpacity = 1 - smoothstep(0.02, 0.16, p);
-      const whiteTransition = smoothstep(0.6, 0.99, p);
-      const stageOpacity = 1 - smoothstep(0.75, 0.98, p);
+      const quoteIn = smoothstep(0.52, 0.56, p);
+      const whiteTransition = smoothstep(0.74, 0.99, p);
+      const stageOpacity = 1 - smoothstep(0.8, 0.99, p);
       const raysOpacity = (0.95 - revealProgress * 0.38) * stageOpacity;
 
       revealProgressRef.current = revealProgress;
@@ -109,6 +113,14 @@ export function OpeningStage() {
       if (nextShowDawn !== showDawnRef.current) {
         showDawnRef.current = nextShowDawn;
         setShowDawn(nextShowDawn);
+      }
+
+      const nextShowQuote = showQuoteRef.current
+        ? p >= 0.48 && stageOpacity > 0.01
+        : p >= 0.54 && stageOpacity > 0.01;
+      if (nextShowQuote !== showQuoteRef.current) {
+        showQuoteRef.current = nextShowQuote;
+        setShowQuote(nextShowQuote);
       }
 
       const nextStageVisible = stageOpacity > 0.01;
@@ -145,6 +157,12 @@ export function OpeningStage() {
         titleRef.current.style.opacity = introOpacity.toFixed(3);
         titleRef.current.style.transform = `translate3d(0, ${(-p * 36).toFixed(1)}px, 0)`;
         titleRef.current.style.pointerEvents = introOpacity < 0.1 ? 'none' : 'auto';
+      }
+
+      if (quoteRef.current) {
+        const quoteY = (1 - quoteIn) * 18 - Math.max(0, p - 0.54) * 32;
+        quoteRef.current.style.opacity = (quoteIn * stageOpacity).toFixed(3);
+        quoteRef.current.style.transform = `translate3d(0, ${quoteY.toFixed(1)}px, 0)`;
       }
 
       if (dawnRef.current) {
@@ -192,7 +210,7 @@ export function OpeningStage() {
     <section
       ref={scrollContainerRef}
       aria-label="Kalyani Government Engineering College opening stage"
-      className="relative h-[360vh] w-full bg-[#080a10] text-white"
+      className="relative h-[420vh] w-full bg-[#080a10] text-white"
     >
       {isPreloading && (
         <BhorPreloader
