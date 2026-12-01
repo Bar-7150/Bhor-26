@@ -51,7 +51,11 @@ export default function Home() {
             </div>
           </section>
           <section className="archive content-width" id="archive" aria-labelledby="archive-title">
-            <div className="archive-heading"><h2 id="archive-title">Earlier editions</h2><p>Past issues are still being gathered. These artwork studies show how covers will sit in the archive.</p></div>
+            <div className="archive-heading">
+              <h2 id="archive-title">Earlier editions</h2>
+              <p>Past issues are still being gathered. These artwork studies show how covers will sit in the archive.</p>
+              <Link className="action mt-6" href="/archive">Explore earlier editions <span aria-hidden="true">↗</span></Link>
+            </div>
             <div className="archive-art grid grid-cols-2">
               <figure><img src="/assets/bhor-gesture.webp" alt="Hands reaching across a field of silver points" width="1050" height="591" loading="lazy" /><figcaption>Point cloud study</figcaption></figure>
               <figure><img src="/assets/bhor-fold.webp" alt="An indigo line of light tracing folded paper" width="1050" height="591" loading="lazy" /><figcaption>Folded light study</figcaption></figure>
