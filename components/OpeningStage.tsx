@@ -203,12 +203,12 @@ export function OpeningStage() {
         />
       )}
       {introActive && (
-        <header
-          className={`pointer-events-none fixed top-5 right-5 left-5 z-40 flex items-center justify-between gap-4 transition-opacity duration-200 sm:top-8 sm:right-8 sm:left-8 ${
-            navOpen ? 'opacity-0' : 'opacity-100'
-          }`}
-        >
-          <div className={`${navOpen ? 'pointer-events-none' : 'pointer-events-auto'} flex items-center gap-2.5 select-none sm:gap-3.5`}>
+        <header className="pointer-events-none fixed top-5 right-5 left-5 z-[60] flex items-center justify-between gap-4 sm:top-8 sm:right-8 sm:left-8">
+          <div
+            className={`flex items-center gap-2.5 transition-opacity duration-200 select-none sm:gap-3.5 ${
+              navOpen ? 'pointer-events-none opacity-0' : 'pointer-events-auto opacity-100'
+            }`}
+          >
             <Image
               src={OPENING_ASSETS.logo}
               alt="Kalyani Government Engineering College crest"
@@ -248,26 +248,26 @@ export function OpeningStage() {
             aria-label={navOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={navOpen}
             onClick={() => setNavOpen((prev) => !prev)}
-            className={`${navOpen ? 'pointer-events-none' : 'pointer-events-auto'} flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border backdrop-blur-md transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a5b6e3] ${
-              isLightHeader
-                ? 'border-[#243973]/20 bg-[#243973]/[0.06] text-[#243973] hover:border-[#243973]/40 hover:bg-[#243973]/[0.12]'
-                : 'border-white/15 bg-white/[0.06] text-white hover:border-white/30 hover:bg-white/[0.14]'
+            className={`pointer-events-auto flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a5b6e3] ${
+              isLightHeader && !navOpen
+                ? 'text-[#243973] hover:text-black'
+                : 'text-white/90 hover:text-white'
             }`}
           >
-            <span className="flex w-4 flex-col gap-[4.5px]" aria-hidden="true">
+            <span className="flex w-5 flex-col items-end gap-[5px]" aria-hidden="true">
               <span
-                className={`block h-[1.5px] w-full rounded-full bg-current transition-transform duration-200 ${
-                  navOpen ? 'translate-y-[6px] rotate-45' : ''
+                className={`block h-[2px] rounded-full bg-current transition-all duration-200 ${
+                  navOpen ? 'w-5 translate-y-[7px] rotate-45' : 'w-3.5 -translate-x-[2px]'
                 }`}
               />
               <span
-                className={`block h-[1.5px] w-full rounded-full bg-current transition-opacity duration-200 ${
+                className={`block h-[2px] w-5 rounded-full bg-current transition-opacity duration-200 ${
                   navOpen ? 'opacity-0' : 'opacity-100'
                 }`}
               />
               <span
-                className={`block h-[1.5px] w-full rounded-full bg-current transition-transform duration-200 ${
-                  navOpen ? '-translate-y-[6px] -rotate-45' : ''
+                className={`block h-[2px] rounded-full bg-current transition-all duration-200 ${
+                  navOpen ? 'w-5 -translate-y-[7px] -rotate-45' : 'w-2.5'
                 }`}
               />
             </span>

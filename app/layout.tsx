@@ -1,6 +1,7 @@
 import localFont from 'next/font/local';
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
+import SiteSound from '@/components/SiteSound';
 import { EDITIONS, pageUrl } from '@/lib/cloudinary';
 import './globals.css';
 
@@ -53,6 +54,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en">
       <body className={`${display.variable} ${body.variable} antialiased`}>
         {children}
+        <SiteSound />
       </body>
     </html>
   );

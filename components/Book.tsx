@@ -1202,6 +1202,7 @@ export function Book({
                 size="icon"
                 tone={isDark ? 'dark' : 'light'}
                 onClick={() => flipPrev('bottom')}
+                data-site-sound="page"
                 disabled={!canGoPrev}
                 aria-label="Previous page"
               >
@@ -1237,6 +1238,7 @@ export function Book({
                 size="icon"
                 tone={isDark ? 'dark' : 'light'}
                 onClick={() => flipNext('bottom')}
+                data-site-sound="page"
                 disabled={!canGoNext}
                 aria-label="Next page"
               >
