@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import MotionStory from '@/components/MotionStory';
 import OpeningStage from '@/components/OpeningStage';
 
@@ -9,7 +10,11 @@ export default function Home() {
       <div className="relative">
         <header className="masthead flex items-center justify-between" id="top">
           <a className="wordmark" href="#top" aria-label="Bhor, back to top">Bhor<span>.</span></a>
-          <nav aria-label="Main navigation"><a href="#issue">Magazine</a><a href="#archive">Archive</a></nav>
+          <nav aria-label="Main navigation">
+            <a href="#issue">Magazine</a>
+            <Link href="/read">Read</Link>
+            <a href="#archive">Archive</a>
+          </nav>
         </header>
         <main id="main" tabIndex={-1}>
           <section className="hero" id="hero" aria-labelledby="hero-title">
@@ -30,7 +35,10 @@ export default function Home() {
               <div className="issue-copy">
                 <h2 id="issue-title">Current issue</h2>
                 <p>A first look at how Bhor ’26 will read online, with sample writing and artwork.</p>
-                <a className="action" href="/issue">Open the reading sample <span aria-hidden="true">↗</span></a>
+                <div className="flex flex-wrap items-center gap-6">
+                  <Link className="action" href="/read">Read the full edition <span aria-hidden="true">↗</span></Link>
+                  <Link className="action" href="/issue">Open the reading sample <span aria-hidden="true">↗</span></Link>
+                </div>
               </div>
               <figure className="issue-art">
                 <div className="cover" aria-hidden="true">
