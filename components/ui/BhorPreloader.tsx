@@ -4,9 +4,10 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import ParticleText from './ParticleText';
 
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
-const COLLECT_DURATION_MS = 13800;
-const HOLD_BEFORE_FADE_MS = 200;
-const CROSS_DISSOLVE_MS = 1000;
+const COLLECT_DURATION_MS = 3800;
+const HOLD_BEFORE_BURST_MS = 850;
+const BURST_LEAD_MS = 280;
+const CROSS_DISSOLVE_MS = 950;
 
 function subscribeToReducedMotion(onChange: () => void) {
   const preference = window.matchMedia(REDUCED_MOTION_QUERY);
@@ -31,6 +32,7 @@ export function BhorPreloader({
   onComplete,
 }: BhorPreloaderProps) {
   const [rawProgress, setRawProgress] = useState(0);
+  const [isBursting, setIsBursting] = useState(false);
   const [isExiting, setIsExiting] = useState(false);
 
   const readyRef = useRef(ready);
@@ -71,6 +73,7 @@ export function BhorPreloader({
 
     let rafId = 0;
     let holdTimer: number | undefined;
+    let burstTimer: number | undefined;
     let exitTimer: number | undefined;
     let finished = false;
     const start = performance.now();
@@ -79,7 +82,7 @@ export function BhorPreloader({
       if (finished) return;
 
       const timeRatio = Math.min(1, (now - start) / COLLECT_DURATION_MS);
-      // Gentle ease-in-out so particles slowly gather and settle cleanly
+      // Gentle ease-in-out so particles slowly gather and settle cleanly into the logo
       const easedTime =
         timeRatio < 0.5
           ? 2 * timeRatio * timeRatio
@@ -96,12 +99,15 @@ export function BhorPreloader({
         finished = true;
         setRawProgress(1);
         holdTimer = window.setTimeout(() => {
-          onRevealRef.current();
-          setIsExiting(true);
-          exitTimer = window.setTimeout(() => {
-            onCompleteRef.current();
-          }, CROSS_DISSOLVE_MS);
-        }, HOLD_BEFORE_FADE_MS);
+          setIsBursting(true);
+          burstTimer = window.setTimeout(() => {
+            onRevealRef.current();
+            setIsExiting(true);
+            exitTimer = window.setTimeout(() => {
+              onCompleteRef.current();
+            }, CROSS_DISSOLVE_MS);
+          }, BURST_LEAD_MS);
+        }, HOLD_BEFORE_BURST_MS);
       }
     };
 
@@ -111,6 +117,7 @@ export function BhorPreloader({
       finished = true;
       cancelAnimationFrame(rafId);
       if (holdTimer) clearTimeout(holdTimer);
+      if (burstTimer) clearTimeout(burstTimer);
       if (exitTimer) clearTimeout(exitTimer);
     };
   }, [reducedMotion]);
@@ -120,33 +127,34 @@ export function BhorPreloader({
       role="status"
       aria-live="polite"
       aria-label="Loading Bhor 26"
-      className={`fixed inset-0 z-50 bg-[#05060a] transition-opacity duration-[1000ms] ease-in-out ${
+      className={`fixed inset-0 z-50 bg-[#05060a] transition-opacity duration-[950ms] ease-out ${
         isExiting ? 'pointer-events-none opacity-0' : 'opacity-100'
       }`}
     >
-      <span
-        aria-hidden="true"
-        className="absolute inset-0 hidden items-center justify-center text-4xl text-white motion-reduce:flex"
-        lang="bn"
-      >
-        ভোর ২৬
-      </span>
+      <div className="absolute inset-0 hidden items-center justify-center motion-reduce:flex">
+        <img
+          src="/assets/bhor-logo-white.webp"
+          alt="ভোর ২০২৬"
+          width={776}
+          height={428}
+          className="h-auto w-[min(74vw,26rem)] object-contain"
+        />
+      </div>
       {!reducedMotion && (
         <div className="pointer-events-none absolute inset-0 z-10" aria-hidden="true">
           <ParticleText
-            text="ভোর ২৬"
+            text="ভোর ২০২৬"
+            imageSrc="/assets/bhor-logo-white.webp"
             progress={rawProgress}
             centerYRatio={0.5}
-            fontFamily='"Noto Serif Bengali", "Tiro Bangla", "Vrinda", serif'
-            fontWeight={700}
             colors={['#ffffff', '#fafafa', '#e4e4e7', '#f4f4f5']}
             particleSize={1.85}
-            particleGap={3}
+            particleGap={2}
             mouseControls={{ enabled: false }}
-            friction={0.86}
-            ease={0.028}
+            friction={0.88}
+            ease={0.025}
             autoFit
-            scatterOut={false}
+            scatterOut={isBursting || isExiting}
             ambientDust={false}
           />
         </div>
