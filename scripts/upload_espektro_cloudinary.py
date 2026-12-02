@@ -104,22 +104,28 @@ def upload_to_cloudinary(
     body.extend(f'\r\n--{boundary}--\r\n'.encode('utf-8'))
 
     url = f'https://api.cloudinary.com/v1_1/{cloud_name}/image/upload'
-    req = urllib.request.Request(
-        url,
-        data=bytes(body),
-        headers={
-            'Content-Type': f'multipart/form-data; boundary={boundary}',
-            'Content-Length': str(len(body)),
-        },
-        method='POST',
-    )
-
-    try:
-        with urllib.request.urlopen(req, timeout=60) as resp:
-            return json.loads(resp.read().decode('utf-8'))
-    except urllib.error.HTTPError as exc:
-        detail = exc.read().decode('utf-8', errors='replace')
-        raise RuntimeError(f'Cloudinary upload failed for {public_id} ({exc.code}): {detail}') from exc
+    last_error: Exception | None = None
+    for attempt in range(1, 4):
+        req = urllib.request.Request(
+            url,
+            data=bytes(body),
+            headers={
+                'Content-Type': f'multipart/form-data; boundary={boundary}',
+                'Content-Length': str(len(body)),
+            },
+            method='POST',
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=120) as resp:
+                return json.loads(resp.read().decode('utf-8'))
+        except urllib.error.HTTPError as exc:
+            detail = exc.read().decode('utf-8', errors='replace')
+            raise RuntimeError(f'Cloudinary upload failed for {public_id} ({exc.code}): {detail}') from exc
+        except (TimeoutError, urllib.error.URLError, OSError) as exc:
+            last_error = exc
+            if attempt < 3:
+                time.sleep(attempt * 2)
+    raise RuntimeError(f'Cloudinary upload timed out for {public_id}: {last_error}') from last_error
 
 
 def main() -> int:
@@ -136,8 +142,16 @@ def main() -> int:
         print(f'Missing directory: {ESPEKTRO_DIR}', file=sys.stderr)
         return 1
 
+    requested = {arg for arg in sys.argv[1:]}
     sources = sorted(
-        (p for p in ESPEKTRO_DIR.iterdir() if p.is_file() and p.suffix.lower() in SUPPORTED_EXTS),
+        (
+            p
+            for p in ESPEKTRO_DIR.iterdir()
+            if p.is_file()
+            and not p.name.startswith('.')
+            and p.suffix.lower() in SUPPORTED_EXTS
+            and (not requested or p.stem in requested or p.name in requested)
+        ),
         key=natural_key,
     )
     if not sources:
@@ -152,6 +166,7 @@ def main() -> int:
             convert_to_webp(src, webp_path, tmp_dir)
             public_id = f'{CLOUDINARY_FOLDER}/{src.stem}'
             res = upload_to_cloudinary(webp_path, public_id, cloud_name, api_key, api_secret)
+            print(f'Uploaded {public_id} ({res.get("bytes")} B)', file=sys.stderr, flush=True)
             results.append(
                 {
                     'source': src.name,

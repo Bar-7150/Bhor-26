@@ -108,6 +108,11 @@ const ESPEKTRO_SLUGS = [
   'espektro8',
   'espektro9',
   'espektro10',
+  'espektro11',
+  'espektro12',
+  'espektro13',
+  'espektro14',
+  'espektro15',
 ] as const;
 
 /** Optimised Cloudinary delivery URL for an Espektro gallery image. */
