@@ -26,6 +26,7 @@ export interface BookProps {
   title?: string;
   subtitle?: string;
   pdfUrl?: string;
+  pdfFileName?: string;
   initialTheme?: 'dark' | 'light';
 }
 
@@ -129,6 +130,7 @@ export function Book({
   onClose,
   title = 'Bhor ’26',
   pdfUrl = '',
+  pdfFileName = 'bhor2026.pdf',
   initialTheme = 'light',
 }: BookProps) {
   const pages = useMemo(() => normalizeMagazinePages(rawPages), [rawPages]);
@@ -267,7 +269,7 @@ export function Book({
     if (pdfUrl) {
       const link = document.createElement('a');
       link.href = pdfUrl;
-      link.download = 'bhor-26-magazine.pdf';
+      link.download = pdfFileName;
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
       document.body.appendChild(link);
