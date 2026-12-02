@@ -9,12 +9,23 @@ import { ESPEKTRO_TRAIL_IMAGES } from '@/lib/cloudinary';
 
 const EASE_OUT_EXPO = [0.22, 1, 0.36, 1] as const;
 
+function shuffleImages(list: readonly string[]): string[] {
+  const copy = [...list];
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
 export default function DawnAbout() {
   const reducedMotion = useReducedMotion();
   const [hasFinePointer, setHasFinePointer] = useState(false);
+  const [trailImages, setTrailImages] = useState<string[]>(() => [...ESPEKTRO_TRAIL_IMAGES]);
   const copyRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    setTrailImages(shuffleImages(ESPEKTRO_TRAIL_IMAGES));
     const pointer = window.matchMedia('(hover: hover) and (pointer: fine)');
     const update = () => setHasFinePointer(pointer.matches);
     update();
@@ -26,7 +37,7 @@ export default function DawnAbout() {
     <section aria-label="About Bhor" className="dawn-about">
       {hasFinePointer && !reducedMotion && (
         <CursorImageTrail
-          images={ESPEKTRO_TRAIL_IMAGES}
+          images={trailImages}
           theme="light"
           requireFullView
           avoidRef={copyRef}

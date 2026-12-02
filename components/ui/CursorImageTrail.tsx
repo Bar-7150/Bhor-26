@@ -172,7 +172,7 @@ export function CursorImageTrail({
             slotRefs.current[i] = el;
           }}
           style={{ opacity: 0 }}
-          className={`absolute top-0 left-0 aspect-[3/4] w-28 overflow-hidden rounded-lg border will-change-transform sm:w-36 md:w-44 ${
+          className={`absolute top-0 left-0 overflow-hidden rounded-lg border will-change-transform ${
             theme === 'light'
               ? 'border-[#243973]/15 bg-white shadow-[0_20px_50px_rgba(20,32,68,0.18)]'
               : 'border-white/15 bg-[#0a0d16] shadow-[0_20px_50px_rgba(0,0,0,0.65)]'
@@ -187,7 +187,7 @@ export function CursorImageTrail({
             decoding="async"
             loading="eager"
             draggable={false}
-            className="h-full w-full object-cover"
+            className="block h-auto max-h-52 w-auto max-w-[11rem] sm:max-h-60 sm:max-w-[14rem] md:max-h-72 md:max-w-[17rem]"
           />
         </div>
       ))}
