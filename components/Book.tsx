@@ -9,6 +9,7 @@ import {
   useRef,
   useState,
   type FormEvent,
+  type MouseEvent,
   type PointerEvent,
 } from 'react';
 import { HTMLFlipBook } from '@cdk0507/react-pageflip';
@@ -36,6 +37,7 @@ interface PageFlipInstance {
   getCurrentPageIndex: () => number;
   getOrientation: () => 'portrait' | 'landscape';
   getPageCount: () => number;
+  getState: () => 'user_fold' | 'fold_corner' | 'flipping' | 'read';
 }
 
 interface HTMLFlipBookHandle {
@@ -133,6 +135,8 @@ export function Book({
   const totalPages = pages.length;
   const flipBookRef = useRef<HTMLFlipBookHandle | null>(null);
   const panPointerRef = useRef<{ x: number; y: number } | null>(null);
+  const clickTrackRef = useRef<{ x: number; y: number; time: number } | null>(null);
+  const lastLibraryFlipAtRef = useRef<number>(0);
 
   const [layout, setLayout] = useState(computeBookLayout);
   const { isSinglePage, pageSize } = layout;
@@ -345,6 +349,45 @@ export function Book({
     panPointerRef.current = null;
   };
 
+  const handleStagePointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    if (zoom > 1) return;
+    if ((e.target as HTMLElement).closest('[data-reader-ui]')) {
+      clickTrackRef.current = null;
+      return;
+    }
+    clickTrackRef.current = { x: e.clientX, y: e.clientY, time: Date.now() };
+  };
+
+  const handleStageClick = (e: MouseEvent<HTMLDivElement>) => {
+    if (zoom > 1) return;
+    if ((e.target as HTMLElement).closest('[data-reader-ui]')) return;
+
+    const down = clickTrackRef.current;
+    clickTrackRef.current = null;
+    if (down) {
+      if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > 10) return;
+      if (Date.now() - down.time > 450) return;
+    }
+
+    const pageFlip = flipBookRef.current?.pageFlip();
+    if (!pageFlip) return;
+    if (pageFlip.getState() === 'flipping' || Date.now() - lastLibraryFlipAtRef.current < 350) {
+      return;
+    }
+
+    const corner: 'top' | 'bottom' = e.clientY < window.innerHeight / 2 ? 'top' : 'bottom';
+    if (currentPage === 1) {
+      flipNext(corner);
+      return;
+    }
+
+    if (e.clientX < window.innerWidth / 2) {
+      flipPrev(corner);
+    } else {
+      flipNext(corner);
+    }
+  };
+
   const stageW = isSinglePage ? pageSize.width : pageSize.width * 2;
   const stageH = pageSize.height;
 
@@ -362,8 +405,10 @@ export function Book({
       className="h-screen w-full"
     >
       <div
+        onPointerDown={handleStagePointerDown}
+        onClick={handleStageClick}
         className={`relative flex h-full w-full flex-col justify-between overflow-hidden transition-colors duration-300 ${
-          zoom > 1 ? 'cursor-grab active:cursor-grabbing' : ''
+          zoom > 1 ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'
         } ${isDark ? 'text-[#f0f0ec]' : 'text-[#090a0e]'}`}
       >
         {/* Soft vignette over GlyphSwell to frame the magazine spread */}
@@ -489,6 +534,11 @@ export function Book({
               onChangeOrientation={(e: { data?: 'portrait' | 'landscape' }) => {
                 if (e?.data === 'portrait' || e?.data === 'landscape') {
                   setOrientation(e.data);
+                }
+              }}
+              onChangeState={(e: { data?: string }) => {
+                if (e?.data === 'flipping') {
+                  lastLibraryFlipAtRef.current = Date.now();
                 }
               }}
             >
